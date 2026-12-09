@@ -210,3 +210,16 @@ def delete_private_files(keys) -> None:
 
 def dashboard_for(role: str) -> str:
     return {"dpg": "gestion", "admin": "gestion"}.get(role, "dashboard")
+
+
+MOBILE_RE = re.compile(r"Android|iPhone|iPad|iPod|Mobile|ChefunitApp", re.I)
+
+
+def is_mobile(request) -> bool:
+    """Téléphone ou application Chefuniteplus (d'après l'en-tête User-Agent)."""
+    return bool(MOBILE_RE.search(request.META.get("HTTP_USER_AGENT", "")))
+
+
+def in_app(request) -> bool:
+    """Vrai dans l'application Android (WebView), qui ajoute « ChefunitApp » au User-Agent."""
+    return "ChefunitApp" in request.META.get("HTTP_USER_AGENT", "")

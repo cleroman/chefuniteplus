@@ -44,6 +44,33 @@ def modules(request):
 
 
 @access("formateur")
+def formations(request):
+    """Espace formateur : uniquement les formations dans lesquelles un module lui est attribué."""
+    ids = m.Module.objects.filter(formateur_id=request.cup["id"]).values_list("formation_id", flat=True).distinct()
+    rows = []
+    for f in m.Formation.objects.filter(id__in=ids).select_related("district").order_by("-date_debut"):
+        f.mes_modules = m.Module.objects.filter(formation=f, formateur_id=request.cup["id"]).count()
+        f.inscrits = m.Enrollment.objects.filter(formation=f, status="payee").count()
+        rows.append(f)
+    return render(request, "formateur/formations.html", {"rows": rows})
+
+
+@access("formateur")
+def formation(request, formation_id):
+    mine = m.Module.objects.filter(formation_id=formation_id, formateur_id=request.cup["id"]).exists()
+    f = m.Formation.objects.select_related("district", "niveau_requis").filter(id=formation_id).first() if mine else None
+    if not f:
+        raise Http404
+    mods = []
+    for x in m.Module.objects.filter(formation=f).select_related("formateur").order_by("ordre", "date_module"):
+        x.est_a_moi = x.formateur_id == request.cup["id"]
+        x.presents = m.Attendance.objects.filter(module=x).count() if x.est_a_moi else None
+        mods.append(x)
+    inscrits = m.Enrollment.objects.filter(formation=f, status="payee").count()
+    return render(request, "formateur/formation.html", {"f": f, "mods": mods, "inscrits": inscrits})
+
+
+@access("formateur")
 @require_POST
 def scan_image(request, module_id):
     """Pointage par image : le navigateur envoie une photo/une image de caméra, le serveur lit le QR et pointe."""

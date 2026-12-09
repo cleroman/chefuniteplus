@@ -43,11 +43,13 @@ MFA_REQUIRED = env("MFA_REQUIRED", "0") == "1"
 SECRET_KEY = required("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS").split(",") if o.strip()]
-TRUSTED_PROXY = env("TRUSTED_PROXY", "0") == "1"
+TRUSTED_PROXY = env("TRUSTED_PROXY", "1" if env("RENDER") else "0") == "1"   # Render definit RENDER=true
 WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", "")
 WHATSAPP_PHONE_ID = env("WHATSAPP_PHONE_ID", "")
 WHATSAPP_TEMPLATE = env("WHATSAPP_TEMPLATE", "")
 WHATSAPP_LANG = env("WHATSAPP_LANG", "fr")
+WHATSAPP_CODE_TEMPLATE = env("WHATSAPP_CODE_TEMPLATE", "")   # modele "authentification" Meta : {{1}} = code a 6 chiffres
+RESEND_API_KEY = env("RESEND_API_KEY", "")                    # e-mails par HTTPS (SMTP est bloque sur Render gratuit)
 CLOUDINARY_URL = env("CLOUDINARY_URL", "")          # stockage durable des fichiers (voir core/storage.py)
 SMS_PROVIDER = env("SMS_PROVIDER", "")               # "twilio" ou "africastalking" (voir core/sms.py)
 TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", "")
@@ -140,7 +142,8 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
-    SECURE_SSL_REDIRECT = env("SECURE_SSL_REDIRECT", "1") == "1"
+    # Derriere le proxy Render, c'est Render qui force le https : on evite toute boucle de redirection.
+    SECURE_SSL_REDIRECT = env("SECURE_SSL_REDIRECT", "0" if env("RENDER") else "1") == "1"
 if TRUSTED_PROXY:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -166,7 +169,9 @@ WHITENOISE_USE_FINDERS = True
 WHITENOISE_AUTOREFRESH = DEBUG
 
 # -------------------------------------------------------------- E-mails -----
-if env("EMAIL_HOST"):
+if env("RESEND_API_KEY"):
+    EMAIL_BACKEND = "core.mailbackend.ResendBackend"
+elif env("EMAIL_HOST"):
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = env("EMAIL_HOST")
     EMAIL_PORT = int(env("EMAIL_PORT", "587"))

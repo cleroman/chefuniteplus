@@ -582,6 +582,58 @@ def unpublish_formation(actor, f: m.Formation, reason: str) -> None:
         link="/mes-inscriptions/") for uid in paid])
 
 
+# ----------------------------------------------- comptes (DPG / admin) --------
+
+DPG_MANAGEABLE = ("apprenant", "formateur", "dp")        # rôles que le DPG peut attribuer ou modifier
+ROLE_NAMES = {"apprenant": "Apprenant", "formateur": "Formateur", "dp": "Directeur provincial",
+              "dpg": "Directeur général pédagogique", "admin": "Administrateur"}
+
+
+def manage_account(actor: dict, target: m.User, action: str, role: str = "") -> str:
+    """Activer / suspendre un compte ou changer son rôle. Retourne un message de confirmation."""
+    if str(target.id) == str(actor["id"]):
+        raise Refused("Vous ne pouvez pas modifier votre propre compte ici.")
+    allowed = DPG_MANAGEABLE if actor["role"] == "dpg" else tuple(ROLE_NAMES)
+    if target.role not in allowed:
+        raise Refused("Ce compte dépasse vos droits de gestion.")
+    if action == "activer":
+        target.status = "actif"
+        target.contact_verified_at = target.contact_verified_at or timezone.now()
+        target.contact_code_hash = ""
+        target.locked_until, target.failed_login_count = None, 0
+        target.save(update_fields=["status", "contact_verified_at", "contact_code_hash", "locked_until", "failed_login_count"])
+        audit(actor, "compte_active", "user", target.id)
+        notify(target, "Compte activé", "Votre compte a été activé par la direction pédagogique.", "/tableau-de-bord/")
+        return "Compte activé."
+    if action == "suspendre":
+        target.status = "suspendu"
+        target.save(update_fields=["status"])
+        from .views.auth import revoke_sessions
+        revoke_sessions(target.id)
+        audit(actor, "compte_suspendu", "user", target.id)
+        return "Compte suspendu et sessions fermées."
+    if action == "role":
+        if role not in allowed:
+            raise Refused("Rôle non autorisé.")
+        if role == target.role:
+            raise Refused("Ce compte a déjà ce rôle.")
+        if role in ("dp", "formateur") and not target.district_id:
+            raise Refused("Ce compte n'a pas de district : le rôle ne peut pas être attribué.")
+        old = target.role
+        target.role = role
+        if role == "apprenant":
+            target.status = "actif"
+        elif target.status in ("en_attente_validation", "suspendu", "invite"):
+            target.status = "actif"
+        target.save(update_fields=["role", "status"])
+        from .views.auth import revoke_sessions
+        revoke_sessions(target.id)
+        audit(actor, "role_modifie", "user", target.id, f"{old} -> {role}")
+        notify(target, "Votre rôle a changé", f"Vous êtes maintenant : {ROLE_NAMES[role]}. Reconnectez-vous.", "/connexion/")
+        return f"Rôle modifié : {ROLE_NAMES[old]} → {ROLE_NAMES[role]}. L'utilisateur doit se reconnecter."
+    raise Refused("Action inconnue.")
+
+
 # ------------------------------------------------- vie privée (droits) ------
 
 def export_user_data(user: m.User) -> dict:

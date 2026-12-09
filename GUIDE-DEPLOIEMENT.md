@@ -33,7 +33,7 @@ Sans cela, les photos et justificatifs sont effacés à chaque redéploiement de
 
 **Méthode manuelle** (si vous avez déjà un service)
 - Build Command : `./build.sh`
-- Start Command : `waitress-serve --port=$PORT --threads=8 chefuniteplus.wsgi:application`
+- Start Command : `waitress-serve --port=$PORT --threads=8 --trusted-proxy='*' --trusted-proxy-headers='x-forwarded-for x-forwarded-proto x-forwarded-host' --log-untrusted-proxy-headers chefuniteplus.wsgi:application`
 - Variables : `DATABASE_URL` (adresse « Internal » de votre base PostgreSQL), `DJANGO_SECRET_KEY`, `APP_HASH_PEPPER` (32 caractères ou plus, sans espace), `TRUSTED_PROXY=1`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_URL`, `PYTHON_VERSION=3.12.8`.
 
 Ensuite : **Manual Deploy > Clear build cache & deploy**. Connectez-vous avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
@@ -70,3 +70,16 @@ Seuls les inscrits **ayant payé** la formation et appartenant au module attribu
 ## 7. En cas d'erreur
 - Render > votre service > **Logs** : cherchez la dernière ligne qui commence par `django.` ou `Error`.
 - Les erreurs 500 sont aussi écrites dans `logs/erreurs.log` en local.
+
+## 8. Code de confirmation à 6 chiffres (WhatsApp, SMS, e-mail)
+À l'inscription, un code est envoyé par **tous les canaux configurés** à la fois. Si aucun canal n'est configuré, la confirmation n'est pas exigée (le site reste utilisable).
+
+**E-mail qui fonctionne sur Render** (le SMTP est bloqué sur l'offre gratuite) : créez un compte sur resend.com, une clé API, puis dans Render : `RESEND_API_KEY` et `DEFAULT_FROM_EMAIL` (ex. `Chefuniteplus <onboarding@resend.dev>` pour les essais : Resend n'envoie alors qu'à l'adresse de votre compte ; pour tout le monde, vérifiez votre propre domaine chez Resend).
+
+**WhatsApp** (API Meta, gratuite pour les premiers envois) : developers.facebook.com > votre application > WhatsApp. Créez un modèle de message de catégorie **Authentification** (langue français) contenant le code, faites-le approuver, puis dans Render : `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_CODE_TEMPLATE` (nom du modèle). **SMS** : voir étape 4.
+
+## 9. Application Android (APK)
+1. Dans GitHub : Settings > Secrets and variables > Actions > onglet Variables > New repository variable : `SITE_URL` = l'adresse de votre site (ex. `https://chefuniteplus.onrender.com`).
+2. Onglet **Actions** > « APK Android » > **Run workflow**. Après environ 5 minutes, l'APK est déposé dans `static/app/chefuniteplus.apk`, puis Render redéploie.
+3. Le lien de téléchargement est sur la page de connexion, et à l'adresse `/application/`.
+4. L'application affiche le site en version simplifiée (menu en bas), avec le scan des badges par la caméra. Compte de niveau RAS : connexion uniquement depuis un téléphone.

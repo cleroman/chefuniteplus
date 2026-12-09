@@ -1,0 +1,11 @@
+{% extends "auth/base_auth.html" %}{% block title %}Confirmer mon contact{% endblock %}{% block aside %}<h2>Un dernier contrôle</h2><p>Le code prouve que ce numéro et cette adresse sont bien les vôtres.</p>{% endblock %}
+{% block form %}
+<h1>Confirmez votre contact</h1>
+<p class="muted">Nous avons envoyé un code à 6 chiffres{% if phone %} sur WhatsApp ou par SMS au numéro se terminant par {{ phone }}{% endif %}, ainsi que par e-mail. Il est valable 10 minutes.</p>
+<form method="post" autocomplete="off">{% csrf_token %}
+<label for="code">Code à 6 chiffres</label>
+<input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus class="codebox">
+<p><button class="btn" type="submit">Confirmer</button></p></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="resend"><button class="btn ghost small" type="submit">Renvoyer le code</button></form>
+<p class="muted small">Chefuniteplus ne vous demandera jamais votre code PIN mobile money.</p>
+{% endblock %}

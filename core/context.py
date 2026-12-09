@@ -33,5 +33,6 @@ def site(request):
             promo_pending = Promotion.objects.filter(user_id=cup["id"], status="en_attente").exists()
         except Exception:
             promo_pending = False
-    return {"unread": unread, "promo_pending": promo_pending, "cup": cup, "role_label": ROLE_LABELS.get(cup["role"], "") if cup else "", "initial": initial,
+    in_app = "ChefunitApp" in request.META.get("HTTP_USER_AGENT", "") or request.COOKIES.get("cup_app") == "1"
+    return {"in_app": in_app, "unread": unread, "promo_pending": promo_pending, "cup": cup, "role_label": ROLE_LABELS.get(cup["role"], "") if cup else "", "initial": initial,
             "site_cfg": site_config()}

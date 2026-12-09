@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b1142">
 <title>{% block title %}{{ site_cfg.site_name }}{% endblock %} · {{ site_cfg.site_name }}</title>
 <link rel="icon" href="{% static 'img/logo.svg' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">
-</head><body{% if not cup %} class="public"{% endif %}>
+</head><body class="{% if not cup %}public{% endif %}{% if in_app %} appmode{% endif %}">
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M9 7h6"/></symbol>
@@ -58,13 +58,14 @@
 <a href="{% url 'dp_accounts' %}" class="{% if 'comptes-paiement' in p %}on{% endif %}"><svg class="i"><use href="#i-card"/></svg>Comptes de paiement</a>
 {% elif cup.role == 'formateur' %}
 <a href="{% url 'dashboard' %}" class="{% if 'tableau-de-bord' in p %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
-<a href="{% url 'trainer_modules' %}" class="{% if p == '/formateur/' or 'pointage' in p or 'seance' in p %}on{% endif %}"><svg class="i"><use href="#i-scan"/></svg>Mes modules</a>
+<a href="{% url 'trainer_modules' %}" class="{% if p == '/formateur/' or 'pointage' in p or 'seance' in p %}on{% endif %}"><svg class="i"><use href="#i-scan"/></svg>Pointage et modules</a>
 <a href="{% url 'my_learners' %}" class="{% if 'formateur/apprenants' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Mes apprenants</a>
-<a href="{% url 'formations' %}" class="{% if 'formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'trainer_formations' %}" class="{% if 'formateur/formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Mes formations</a>
 {% else %}
 <a href="{% url 'gestion' %}" class="{% if p == '/gestion/' %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Tableau de bord</a>
 <h4>Suivi</h4>
 <a href="{% url 'g_payments' %}" class="{% if 'gestion/paiements' in p %}on{% endif %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
+<a href="{% url 'g_comptes' %}" class="{% if 'gestion/comptes' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Comptes et rôles</a>
 <a href="{% url 'g_scouts' %}" class="{% if 'gestion/scouts' in p %}on{% endif %}"><svg class="i"><use href="#i-user"/></svg>Scouts et niveaux</a>
 <a href="{% url 'g_proofs' %}" class="{% if 'gestion/preuves' in p %}on{% endif %}"><svg class="i"><use href="#i-file"/></svg>Preuves de formation</a>
 <h4>Direction</h4>
@@ -93,6 +94,12 @@
 {% if cup %}</div>{% else %}</main>{% endif %}
 <footer class="foot"><svg class="i"><use href="#i-shield"/></svg>Chefuniteplus ne vous demandera jamais votre code PIN mobile money, par e-mail, SMS ou téléphone.</footer>
 {% if cup %}</div></div>{% endif %}
+{% if cup and in_app and cup.status == 'actif' %}<nav class="tabbar" aria-label="Navigation de l'application">
+{% if cup.role == 'apprenant' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'enrollments' %}"><svg class="i"><use href="#i-ticket"/></svg>Inscriptions</a><a href="{% url 'member_card' %}"><svg class="i"><use href="#i-scan"/></svg>Badge</a>
+{% elif cup.role == 'formateur' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'trainer_modules' %}"><svg class="i"><use href="#i-scan"/></svg>Pointage</a><a href="{% url 'my_learners' %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
+{% elif cup.role == 'dp' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'dp_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'dp_payments' %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
+{% else %}<a href="{% url 'gestion' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'g_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'g_comptes' %}"><svg class="i"><use href="#i-users"/></svg>Comptes</a>{% endif %}
+<a href="{% url 'account' %}"><svg class="i"><use href="#i-user"/></svg>Compte</a></nav>{% endif %}
 {% endwith %}
 {% block scripts %}{% endblock %}
 <script src="{% static 'js/app.js' %}"></script>

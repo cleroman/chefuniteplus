@@ -1,0 +1,12 @@
+{% extends "auth/base_auth.html" %}{% load static %}{% block title %}Application Android{% endblock %}
+{% block aside %}<h2>Chefuniteplus sur votre téléphone</h2><p>Les mêmes comptes et les mêmes données que le site, dans un affichage simplifié pour le téléphone, avec le scan de badges par la caméra.</p>{% endblock %}
+{% block form %}<h1>Application Android</h1>
+{% if apk %}<p><a class="btn vert" href="{% static 'app/chefuniteplus.apk' %}" download>Télécharger l'application ({{ size }} Mo)</a></p>
+<h2>Installation en 3 étapes</h2>
+<ol class="steps"><li>Ouvrez le fichier téléchargé <b>chefuniteplus.apk</b>.</li>
+<li>Si Android le demande, autorisez « Installer des applications inconnues » pour votre navigateur.</li>
+<li>Ouvrez Chefuniteplus et connectez-vous avec votre compte habituel.</li></ol>
+{% else %}<div class="msg info">L'application est en cours de préparation. Revenez dans quelques minutes, ou utilisez le site depuis le navigateur de votre téléphone.</div>{% endif %}
+<p class="muted small">Compte de niveau RAS : la connexion se fait uniquement depuis un téléphone, via cette application ou le navigateur mobile.</p>
+<p><a class="fine" href="{% url 'login' %}">Retour à la connexion</a></p>
+{% endblock %}

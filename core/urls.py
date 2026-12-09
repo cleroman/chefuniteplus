@@ -5,6 +5,8 @@ from .views import account, admin_crud, auth, dp, formateur, gestion, learner, p
 urlpatterns = [
     path("", auth.home, name="home"),
     path("connexion/", auth.login_view, name="login"),
+    path("application/", auth.app_download, name="app_download"),
+    path("verification/", auth.verify_contact, name="verify_contact"),
     path("mot-de-passe-oublie/", auth.forgot_password, name="forgot_password"),
     path("reinitialiser/<str:token>/", auth.reset_password, name="reset_password"),
     path("connexion/verification/", auth.mfa_verify, name="mfa_verify"),
@@ -51,6 +53,8 @@ urlpatterns = [
     path("dp/rapports/", dp.reports, name="dp_reports"),
 
     path("formateur/", formateur.modules, name="trainer_modules"),
+    path("formateur/formations/", formateur.formations, name="trainer_formations"),
+    path("formateur/formations/<uuid:formation_id>/", formateur.formation, name="trainer_formation"),
     path("formateur/apprenants/", formateur.my_learners, name="my_learners"),
     path("formateur/seance/<uuid:module_id>/", formateur.module_roster, name="module_roster"),
     path("formateur/pointage/<uuid:module_id>/", formateur.scan, name="scan"),
@@ -59,6 +63,7 @@ urlpatterns = [
 
     path("theme.css", gestion.theme_css, name="theme_css"),
     path("gestion/", gestion.home, name="gestion"),
+    path("gestion/comptes/", gestion.comptes, name="g_comptes"),
     path("gestion/formations/", gestion.formations, name="g_formations"),
     path("gestion/paiements/", gestion.payments, name="g_payments"),
     path("gestion/directeurs/", gestion.directeurs, name="g_directeurs"),

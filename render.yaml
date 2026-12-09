@@ -5,7 +5,7 @@ services:
     runtime: python
     plan: free
     buildCommand: ./build.sh
-    startCommand: waitress-serve --port=$PORT --threads=8 chefuniteplus.wsgi:application
+    startCommand: waitress-serve --port=$PORT --threads=8 --trusted-proxy='*' --trusted-proxy-headers='x-forwarded-for x-forwarded-proto x-forwarded-host' --log-untrusted-proxy-headers chefuniteplus.wsgi:application
     healthCheckPath: /connexion/
     envVars:
       - key: PYTHON_VERSION
@@ -29,6 +29,16 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: CLOUDINARY_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_ID
+        sync: false
+      - key: WHATSAPP_CODE_TEMPLATE
         sync: false
 databases:
   - name: chefuniteplus-db

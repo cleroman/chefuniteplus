@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 import time
 from datetime import datetime, timedelta
@@ -22,7 +23,8 @@ from .. import models as m
 from .. import ratelimit, security
 from ..decorators import access
 from ..services import audit, hash_secret
-from ._common import dashboard_for, normalize_phone, text, uuid_or_none
+from .. import codes
+from ._common import dashboard_for, is_mobile, normalize_phone, text, uuid_or_none
 
 _hasher = PasswordHasher()
 _DUMMY_HASH = _hasher.hash("mot-de-passe-factice-pour-egaliser-les-temps")
@@ -106,6 +108,16 @@ def login_view(request):
             messages.error(request, GENERIC_LOGIN_ERROR)
             return render(request, "auth/login.html", {"email": email})
 
+        if user.role == "apprenant" and user.niveau_id and user.niveau.code == "ras" and not is_mobile(request):
+            messages.error(request, "Les comptes de niveau RAS se connectent uniquement depuis un téléphone "
+                                    "(navigateur du téléphone ou application Android). Les autres rôles peuvent se connecter partout.")
+            return render(request, "auth/login.html", {"email": email})
+        if user.role == "apprenant" and user.contact_code_hash and not user.contact_verified_at and codes.required():
+            request.session["verify_uid"] = str(user.id)
+            if not user.contact_code_expires or user.contact_code_expires < timezone.now():
+                codes.issue(user)
+            messages.info(request, "Confirmez d'abord votre contact avec le code à 6 chiffres que nous vous avons envoyé.")
+            return redirect("verify_contact")
         request.session.cycle_key()
         request.session["pending_login"] = email
         if user.status == "mfa_requise" and not settings.MFA_REQUIRED or (user.role != "apprenant" and user.status == "en_attente_validation"):
@@ -315,10 +327,44 @@ def register(request):
                 totem=d["totem"], genre=d["genre"], date_naissance=d["date_naissance"], etat_civil=d["etat_civil"],
                 adresse=d["adresse"], nationalite=d["nationalite"], province=d["province"], phone=d["phone"])
             audit(u, "inscription", "user", u.id)
+            if codes.required():
+                codes.issue(u)
+                request.session["verify_uid"] = str(u.id)
+                messages.success(request, "Compte créé. Saisissez le code à 6 chiffres que nous venons de vous envoyer.")
+                return redirect("verify_contact")
         # Réponse identique que l'e-mail ou l'identifiant existe déjà ou non (anti-énumération de comptes).
         messages.success(request, "Si l'inscription est possible, votre compte est créé : connectez-vous avec votre e-mail ou identifiant pour continuer (étape 2 sur 7).")
         return redirect("login")
     return render(request, "auth/register.html", ctx)
+
+
+def verify_contact(request):
+    """Confirmation du contact par code à 6 chiffres (reçu par WhatsApp, SMS et/ou e-mail)."""
+    uid = request.session.get("verify_uid")
+    user = m.User.objects.filter(id=uid).first() if uid and re.fullmatch(r"[0-9a-fA-F-]{32,36}", str(uid)) else None
+    if not user:
+        return redirect("login")
+    ip = request.client_ip or "inconnue"
+    if request.method == "POST":
+        if request.POST.get("action") == "resend":
+            if ratelimit.allow(f"vcode:{user.id}", 3, 600) and ratelimit.allow(f"vcode-ip:{ip}", 10, 600):
+                used = codes.issue(user)
+                messages.success(request, "Nouveau code envoyé" + (" par " + ", ".join(used) + "." if used else "."))
+            else:
+                messages.error(request, "Trop de demandes de code. Patientez quelques minutes.")
+            return redirect("verify_contact")
+        if not ratelimit.allow(f"vcheck:{ip}", 20, 600):
+            messages.error(request, "Trop de tentatives. Réessayez dans quelques minutes.")
+            return render(request, "auth/verify_contact.html", {"phone": user.phone[-4:]}, status=429)
+        result = codes.check(user, text(request, "code", 10))
+        if result == "ok":
+            request.session.pop("verify_uid", None)
+            audit(user, "contact_confirme", "user", user.id)
+            messages.success(request, "Contact confirmé. Connectez-vous pour continuer votre inscription.")
+            return redirect("login")
+        messages.error(request, {"faux": "Code incorrect.", "expire": "Ce code a expiré : demandez-en un nouveau.",
+                                 "bloque": "Trop d'essais : demandez un nouveau code."}[result])
+    return render(request, "auth/verify_contact.html", {"phone": user.phone[-4:]})
 
 
 def accept_invitation(request, token):
@@ -510,3 +556,11 @@ def reset_password(request, token):
         messages.success(request, "Mot de passe modifié. Connectez-vous avec le nouveau.")
         return redirect("login")
     return render(request, "auth/reset.html")
+
+
+def app_download(request):
+    """Page publique de téléchargement de l'application Android (APK construit par GitHub Actions)."""
+    from django.contrib.staticfiles import finders
+    path = finders.find("app/chefuniteplus.apk")
+    size = round(os.path.getsize(path) / 1048576, 1) if path else 0
+    return render(request, "auth/app_download.html", {"apk": bool(path), "size": size})

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Comptes{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Comptes utilisateurs</h1><p class="muted">Activez un compte manuellement, suspendez-le ou changez son rôle. Chaque action est journalisée et l'utilisateur est prévenu.</p></div></div>
+<form method="get" class="card filters">
+<div><label for="q">Recherche</label><input id="q" name="q" value="{{ f.q }}" placeholder="Nom, e-mail, identifiant, totem"></div>
+<div><label for="role">Rôle</label><select id="role" name="role"><option value="">Tous</option>{% for k, v in roles %}<option value="{{ k }}" {% if f.role == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div><label for="statut">Statut</label><select id="statut" name="statut"><option value="">Tous</option>{% for k, v in statuses %}<option value="{{ k }}" {% if f.statut == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div class="fa"><button class="btn" type="submit">Filtrer</button></div></form>
+<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.name }}</b><br><span class="muted small">{{ r.u.email }}{% if r.u.district_id %} · {{ r.u.district.nom }}{% endif %}</span></td>
+<td>{{ r.role }}</td>
+<td>{% if r.u.status == 'actif' %}<span class="badge vert">{{ r.status }}</span>{% elif r.u.status == 'suspendu' %}<span class="badge rouge">{{ r.status }}</span>{% else %}<span class="badge kaki">{{ r.status }}</span>{% endif %}</td>
+<td>{% if r.self %}<span class="muted small">Votre compte</span>{% else %}
+<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="user_id" value="{{ r.u.id }}">
+{% if r.u.status != 'actif' %}<button class="btn small vert" name="action" value="activer" type="submit">Activer</button>{% else %}<button class="btn small ghost" name="action" value="suspendre" type="submit" data-confirm="Suspendre ce compte et fermer ses sessions ?">Suspendre</button>{% endif %}
+<select name="role" aria-label="Nouveau rôle">{% for k, v in roles %}<option value="{{ k }}" {% if k == r.u.role %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<button class="btn small" name="action" value="role" type="submit" data-confirm="Changer le rôle de ce compte ? L'utilisateur devra se reconnecter.">Changer le rôle</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Aucun compte ne correspond.</td></tr>{% endfor %}</tbody></table></div>
+{% include "gestion/_pager.html" %}
+{% endblock %}

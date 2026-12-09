@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'cd.chefuniteplus.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'cd.chefuniteplus.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        // Adresse du site : surchargee par le workflow GitHub (-PSITE_URL=...)
+        buildConfigField 'String', 'SITE_URL', "\"${project.findProperty('SITE_URL') ?: 'https://chefuniteplus.onrender.com'}\""
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+}

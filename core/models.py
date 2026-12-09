@@ -53,6 +53,11 @@ class User(models.Model):
     district = models.ForeignKey(District, null=True, blank=True, on_delete=models.PROTECT, related_name="users")
     niveau = models.ForeignKey(Niveau, null=True, blank=True, on_delete=models.PROTECT)
     phone = models.CharField(max_length=20, blank=True)
+    # Code de confirmation à 6 chiffres envoyé à l'inscription (WhatsApp / SMS / e-mail) : seule l'empreinte est stockée
+    contact_code_hash = models.CharField(max_length=64, blank=True)
+    contact_code_expires = models.DateTimeField(null=True, blank=True)
+    contact_code_attempts = models.PositiveSmallIntegerField(default=0)
+    contact_verified_at = models.DateTimeField(null=True, blank=True)
     nom = models.CharField(max_length=80, blank=True)
     postnom = models.CharField(max_length=80, blank=True)
     prenom = models.CharField(max_length=80, blank=True)

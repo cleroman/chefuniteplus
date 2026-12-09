@@ -440,3 +440,39 @@ def formations(request):
         f.inscrits = m.Enrollment.objects.filter(formation=f, status="payee").count()
         rows.append(f)
     return render(request, "gestion/formations.html", {"rows": rows, "statut": status})
+
+
+# ------------------------------------------------------------- comptes ------
+
+@access("admin", "dpg")
+def comptes(request):
+    """Tous les comptes : activer, suspendre, changer le rôle (le DPG gère apprenants, formateurs et DP)."""
+    if request.method == "POST":
+        uid = request.POST.get("user_id", "")
+        target = m.User.objects.filter(id=uid, deleted_at__isnull=True).first() if re.fullmatch(r"[0-9a-fA-F-]{32,36}", uid) else None
+        if not target:
+            raise Http404
+        try:
+            messages.success(request, services.manage_account(request.cup, target, request.POST.get("action", ""),
+                                                              request.POST.get("role", "")))
+        except services.Refused as exc:
+            messages.error(request, str(exc))
+        return redirect(request.get_full_path())
+    q = (request.GET.get("q") or "").strip()[:80]
+    role = request.GET.get("role") if request.GET.get("role") in services.ROLE_NAMES else ""
+    statut = request.GET.get("statut") if request.GET.get("statut") in USER_STATUS else ""
+    qs = m.User.objects.filter(deleted_at__isnull=True).select_related("district", "niveau").order_by("-created_at")
+    if request.cup["role"] == "dpg":
+        qs = qs.filter(role__in=services.DPG_MANAGEABLE)
+    if q:
+        qs = qs.filter(Q(nom__icontains=q) | Q(prenom__icontains=q) | Q(email__icontains=q) | Q(login__icontains=q) | Q(totem__icontains=q))
+    if role:
+        qs = qs.filter(role=role)
+    if statut:
+        qs = qs.filter(status=statut)
+    page = Paginator(qs, 40).get_page(request.GET.get("page"))
+    roles = [(k, v) for k, v in services.ROLE_NAMES.items() if request.cup["role"] == "admin" or k in services.DPG_MANAGEABLE]
+    rows = [{"u": u, "name": _full(u), "role": services.ROLE_NAMES.get(u.role, u.role), "status": USER_STATUS.get(u.status, u.status),
+             "self": str(u.id) == str(request.cup["id"])} for u in page]
+    return render(request, "gestion/comptes.html", {"rows": rows, "page": page, "roles": roles, "statuses": USER_STATUS.items(),
+                                                     "f": {"q": q, "role": role, "statut": statut}})
