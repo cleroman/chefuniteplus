@@ -297,16 +297,12 @@ def _decorate(f: m.Formation, user: dict | None = None):
 
 @access(*ALL)
 def formations(request):
-    if request.cup["role"] == "formateur":
-        return redirect("trainer_formations")
     rows = [_decorate(f, request.cup) for f in services.visible_formations(request.cup).order_by("-date_debut", "titre")]
     return render(request, "learner/formations.html", {"formations": rows})
 
 
 @access(*ALL)
 def formation_detail(request, formation_id):
-    if request.cup["role"] == "formateur":
-        return redirect("trainer_formation", formation_id=formation_id)
     f = services.visible_formations(request.cup).filter(id=formation_id).first()
     if not f:
         raise Http404

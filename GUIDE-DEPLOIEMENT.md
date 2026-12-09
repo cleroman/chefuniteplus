@@ -33,7 +33,7 @@ Sans cela, les photos et justificatifs sont effacés à chaque redéploiement de
 
 **Méthode manuelle** (si vous avez déjà un service)
 - Build Command : `./build.sh`
-- Start Command : `waitress-serve --port=$PORT --threads=8 --trusted-proxy='*' --trusted-proxy-headers='x-forwarded-for x-forwarded-proto x-forwarded-host' --log-untrusted-proxy-headers chefuniteplus.wsgi:application`
+- Start Command : `waitress-serve --port=$PORT --threads=8 chefuniteplus.wsgi:application`
 - Variables : `DATABASE_URL` (adresse « Internal » de votre base PostgreSQL), `DJANGO_SECRET_KEY`, `APP_HASH_PEPPER` (32 caractères ou plus, sans espace), `TRUSTED_PROXY=1`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_URL`, `PYTHON_VERSION=3.12.8`.
 
 Ensuite : **Manual Deploy > Clear build cache & deploy**. Connectez-vous avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.

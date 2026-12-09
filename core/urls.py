@@ -51,8 +51,6 @@ urlpatterns = [
     path("dp/rapports/", dp.reports, name="dp_reports"),
 
     path("formateur/", formateur.modules, name="trainer_modules"),
-    path("formateur/formations/", formateur.formations, name="trainer_formations"),
-    path("formateur/formations/<uuid:formation_id>/", formateur.formation, name="trainer_formation"),
     path("formateur/apprenants/", formateur.my_learners, name="my_learners"),
     path("formateur/seance/<uuid:module_id>/", formateur.module_roster, name="module_roster"),
     path("formateur/pointage/<uuid:module_id>/", formateur.scan, name="scan"),
