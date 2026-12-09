@@ -5,6 +5,7 @@ pip install -r requirements.txt
 python manage.py collectstatic --noinput
 python manage.py makemigrations core --noinput
 python manage.py migrate --noinput
+python manage.py syncschema
 python manage.py seed || true
 # Compte admin (variables ADMIN_EMAIL et ADMIN_PASSWORD definies dans Render) :
 if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
