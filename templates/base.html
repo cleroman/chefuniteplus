@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b1142">
 <title>{% block title %}{{ site_cfg.site_name }}{% endblock %} · {{ site_cfg.site_name }}</title>
-<link rel="icon" href="{% static 'img/logo.svg' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">
+<link rel="icon" href="{% static 'img/logo.svg' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">{% if in_app %}<link rel="stylesheet" href="{% static 'css/mobile.css' %}">{% endif %}
 </head><body class="{% if not cup %}public{% endif %}{% if in_app %} appmode{% endif %}">
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>

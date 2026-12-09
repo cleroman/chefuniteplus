@@ -356,13 +356,3 @@ label{font-weight:600;font-size:.88rem;color:var(--ink-2);display:block;margin:.
 @media (max-width:640px){h1{font-size:1.45rem}.pagehead{flex-direction:column}.table-wrap td,.table-wrap th{padding:.55rem .6rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .codebox{font-size:1.8rem;letter-spacing:.5rem;text-align:center;max-width:14rem;font-variant-numeric:tabular-nums}
-
-/* ---- Mode application (WebView Android) : affichage simple, navigation en bas ---- */
-.appmode .side,.appmode .foot,.appmode .burger,.appmode .who span{display:none!important}
-.appmode .shell{display:block}.appmode .content{padding:1rem 1rem 5.2rem;max-width:100%}
-.appmode .topbar{position:sticky;top:0;z-index:20}
-.appmode .pagehead h1{font-size:1.35rem}.appmode .card{box-shadow:none}
-.tabbar{display:none}
-.appmode .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #e4dcee;padding:.25rem .25rem calc(.25rem + env(safe-area-inset-bottom))}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem .1rem;font-size:.72rem;color:#5b2d8e;text-decoration:none;font-weight:600}
-.tabbar .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}

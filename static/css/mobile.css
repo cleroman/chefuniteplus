@@ -1,0 +1,61 @@
+/* Mode application (WebView Android) : affichage épuré, léger, pensé pour le pouce. Chargé uniquement dans l'application. */
+:root{--bg:#f3f1f6;--tab-h:58px}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-behavior-y:none}
+.appmode *{box-shadow:none!important;transition:none!important;animation:none!important}
+.appmode .side,.appmode .foot,.appmode .burger,.appmode .who,.appmode .toplinks,.appmode .help{display:none!important}
+.appmode .shell{display:block}
+.appmode .topbar{position:sticky;top:0;border-bottom:0;background:var(--mauve-700)}
+.appmode .topbar .in{min-height:50px;padding:0 14px}
+.appmode .brand{font-size:1.02rem}.appmode .brand img{width:22px;height:22px}
+.appmode .bell{margin-left:auto}
+.appmode .content{padding:14px 14px calc(var(--tab-h) + 22px);max-width:640px;margin:0 auto}
+.appmode main{padding:14px;max-width:560px;margin:0 auto}
+.appmode h1{font-size:1.4rem;margin:.1rem 0 .3rem}.appmode h2{font-size:1.1rem}.appmode h3{font-size:1rem}
+.appmode .pagehead{display:block;border:0;padding:0;margin:0 0 .8rem}
+.appmode .pagehead .btn{margin-top:.6rem}
+/* cartes : sobres, à plat */
+.appmode .card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;background:var(--card)}
+.appmode .card.next{border-left:4px solid var(--mauve-600)}
+.appmode .card .when{font-size:1.1rem;font-weight:650}
+.appmode .grid,.appmode .grid2{display:block}
+/* chiffres clés : bandeau défilant compact au lieu de grandes tuiles */
+.appmode .kpis{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 2px;scrollbar-width:none}
+.appmode .kpis::-webkit-scrollbar{display:none}
+.appmode .kpi{flex:0 0 auto;min-width:104px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.appmode .kpi b{display:block;font-size:1.25rem;line-height:1.1}.appmode .kpi span{font-size:.74rem;color:var(--muted)}
+.appmode .hello{display:block;margin:0 0 .7rem;padding:0;background:none!important;border:0;color:var(--ink)}.appmode .hello>.btn{display:none}
+.appmode .hello h1{color:var(--ink)}.appmode .hello p{color:var(--muted);margin:0}
+.appmode .sect{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px}
+.appmode .todo{display:flex;flex-direction:column;gap:6px}
+/* boutons et champs : grandes zones tactiles */
+.appmode .btn{min-height:44px;border-radius:12px;padding:.55rem 1rem;font-size:.97rem}
+.appmode .btn.small{min-height:40px;font-size:.9rem;padding:.4rem .8rem}
+.appmode .card>.btn,.appmode .card form>p>.btn{width:100%;margin-top:.4rem}
+.appmode input,.appmode select,.appmode textarea{font-size:16px;min-height:46px;border-radius:12px;width:100%}
+.appmode label{font-size:.88rem}
+.appmode .inline-form{display:block}.appmode .inline-form>*{margin:0 0 6px}
+.appmode .badge{font-size:.74rem}
+/* tableaux -> liste de cartes empilées */
+.appmode .table-wrap{background:none;border:0;overflow:visible}
+.appmode .table-wrap table,.appmode .table-wrap tbody{display:block}
+.appmode .table-wrap thead{display:none}
+.appmode .table-wrap tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.appmode .table-wrap td{display:block;padding:2px 0;border:0}
+.appmode .table-wrap tbody tr:hover td{background:none}
+/* listes à pastille de date */
+.appmode .timeline{list-style:none;padding:0;margin:0}
+.appmode .timeline li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.appmode .timeline li:first-child{border-top:0}
+.appmode .timeline .t{flex:1;min-width:0}
+/* pointage */
+.appmode .scan-grid{display:block}.appmode .scan-view video{max-height:56vh}
+.appmode .scan-actions .btn{flex:1 1 100%}
+/* barre d'onglets en bas */
+.tabbar{display:none}
+.appmode .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;height:var(--tab-h);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.7rem;color:#7d7389;text-decoration:none;font-weight:600;position:relative}
+.tabbar .i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7}
+.tabbar a.on{color:var(--mauve-600)}
+.tabbar a.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--mauve-600)}
+@media (prefers-color-scheme:dark){.appmode .tabbar{background:#1f1829}.tabbar a{color:#a79bb7}.tabbar a.on{color:#cdb6ea}}

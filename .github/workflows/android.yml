@@ -1,4 +1,6 @@
-﻿name: APK Android
+# Construit l'APK Android a chaque modification du dossier android/ (ou a la demande) et le depose dans
+# static/app/chefuniteplus.apk : le site le propose ensuite en telechargement sur /application/.
+name: APK Android
 on:
   workflow_dispatch:
   push:

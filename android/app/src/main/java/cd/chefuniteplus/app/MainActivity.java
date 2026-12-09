@@ -18,21 +18,55 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
+import android.os.Handler;
+import android.os.Looper;
 
 /** Coque Android de Chefuniteplus : le site s'affiche en mode « application » (User-Agent ChefunitApp). */
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private PermissionRequest pendingPermission;
+    private View splash;
+    private ProgressBar bar;
+    private TextView splashText;
+    private final Handler ui = new Handler(Looper.getMainLooper());
     private static final int REQ_FILE = 11, REQ_CAMERA = 12;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        root.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 8, Gravity.TOP));
+        FrameLayout sp = new FrameLayout(this);
+        sp.setBackgroundColor(Color.parseColor("#5b2a86"));
+        splashText = new TextView(this);
+        splashText.setText("Chefuniteplus");
+        splashText.setTextColor(Color.WHITE);
+        splashText.setTextSize(26);
+        splashText.setGravity(Gravity.CENTER);
+        sp.addView(splashText, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        splash = sp;
+        root.addView(splash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        // Le serveur gratuit peut dormir : on prévient l'utilisateur au lieu de le laisser devant un écran figé
+        ui.postDelayed(() -> { if (splash.getVisibility() == View.VISIBLE) splashText.setText("Chefuniteplus\n\nRéveil du serveur…\n(jusqu'à 1 minute)"); }, 6000);
         WebSettings s = web.getSettings();
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
@@ -55,6 +89,12 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView v, String url) {
+                splash.setVisibility(View.GONE);
+                bar.setVisibility(View.GONE);
+            }
+
+            @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
                     v.loadData("<html><body style='font-family:sans-serif;text-align:center;padding:3rem'>"
@@ -65,6 +105,12 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView v, int p) {
+                bar.setProgress(p);
+                bar.setVisibility(p < 100 ? View.VISIBLE : View.GONE);
+            }
+
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
