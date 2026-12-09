@@ -58,9 +58,9 @@
 <a href="{% url 'dp_accounts' %}" class="{% if 'comptes-paiement' in p %}on{% endif %}"><svg class="i"><use href="#i-card"/></svg>Comptes de paiement</a>
 {% elif cup.role == 'formateur' %}
 <a href="{% url 'dashboard' %}" class="{% if 'tableau-de-bord' in p %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
-<a href="{% url 'trainer_modules' %}" class="{% if p == '/formateur/' or 'pointage' in p or 'seance' in p %}on{% endif %}"><svg class="i"><use href="#i-scan"/></svg>Mes modules</a>
+<a href="{% url 'trainer_modules' %}" class="{% if p == '/formateur/' or 'pointage' in p or 'seance' in p %}on{% endif %}"><svg class="i"><use href="#i-scan"/></svg>Pointage et modules</a>
 <a href="{% url 'my_learners' %}" class="{% if 'formateur/apprenants' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Mes apprenants</a>
-<a href="{% url 'formations' %}" class="{% if 'formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'trainer_formations' %}" class="{% if 'formateur/formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Mes formations</a>
 {% else %}
 <a href="{% url 'gestion' %}" class="{% if p == '/gestion/' %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Tableau de bord</a>
 <h4>Suivi</h4>

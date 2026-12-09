@@ -43,7 +43,7 @@ MFA_REQUIRED = env("MFA_REQUIRED", "0") == "1"
 SECRET_KEY = required("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS").split(",") if o.strip()]
-TRUSTED_PROXY = env("TRUSTED_PROXY", "1" if env("RENDER") else "0") == "1"
+TRUSTED_PROXY = env("TRUSTED_PROXY", "1" if env("RENDER") else "0") == "1"   # Render definit RENDER=true
 WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", "")
 WHATSAPP_PHONE_ID = env("WHATSAPP_PHONE_ID", "")
 WHATSAPP_TEMPLATE = env("WHATSAPP_TEMPLATE", "")
@@ -140,6 +140,7 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+    # Derriere le proxy Render, c'est Render qui force le https : on evite toute boucle de redirection.
     SECURE_SSL_REDIRECT = env("SECURE_SSL_REDIRECT", "0" if env("RENDER") else "1") == "1"
 if TRUSTED_PROXY:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

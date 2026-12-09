@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Mes formations{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Mes formations</h1><p class="muted">Les formations où un module vous est attribué par le directeur provincial.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Formation</th><th>District</th><th>Dates</th><th>Mes modules</th><th>Inscrits payés</th><th></th></tr></thead><tbody>
+{% for f in rows %}<tr><td><b>{{ f.titre }}</b></td><td>{{ f.district.nom }}</td><td>{{ f.date_debut|date:"d/m/Y" }} au {{ f.date_fin|date:"d/m/Y" }}</td><td>{{ f.mes_modules }}</td><td>{{ f.inscrits }}</td>
+<td><a class="btn small" href="{% url 'trainer_formation' f.id %}">Ouvrir</a></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucune formation pour l'instant. Dès qu'un module vous est attribué, elle apparaît ici.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
