@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Apparence du site{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Apparence du site</h1><p class="muted">Nom, couleurs et message affiché en haut de chaque page.</p></div></div>
+<form method="post" class="card">{% csrf_token %}<h3>Palettes prêtes à l'emploi</h3>
+<div class="chips">{% for n, p, s in presets %}<button class="btn small ghost" name="preset" value="{{ p }}" type="submit">{{ n }}</button>{% endfor %}</div></form>
+<form method="post" class="card">{% csrf_token %}
+<div class="row">
+<div><label for="site_name">Nom du site</label><input id="site_name" name="site_name" value="{{ s.site_name }}" maxlength="40" required></div>
+<div><label for="tagline">Slogan (facultatif)</label><input id="tagline" name="tagline" value="{{ s.tagline }}" maxlength="120"></div>
+<div><label for="primary">Couleur principale</label><input id="primary" name="primary" type="color" value="{{ s.primary }}"></div>
+<div><label for="secondary">Couleur secondaire</label><input id="secondary" name="secondary" type="color" value="{{ s.secondary }}"></div>
+</div>
+<label for="announcement">Bandeau d'annonce (facultatif)</label><input id="announcement" name="announcement" value="{{ s.announcement }}" maxlength="240" placeholder="Ex. : Inscriptions ouvertes jusqu'au 15 janvier">
+<div class="actions"><span class="fine">Les changements s'appliquent immédiatement à tous les utilisateurs.</span><button class="btn" type="submit">Enregistrer</button></div></form>
+{% endblock %}

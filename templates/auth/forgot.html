@@ -1,0 +1,8 @@
+{% extends "auth/base_auth.html" %}{% block title %}Mot de passe oublié{% endblock %}
+{% block aside %}<h2>Récupérer l'accès</h2><p>Un lien à usage unique, valable 30 minutes, est envoyé à l'adresse du compte.</p>{% endblock %}
+{% block form %}<h1>Mot de passe oublié</h1>
+<p class="muted">Saisissez l'adresse e-mail de votre compte.</p>
+<form method="post">{% csrf_token %}
+<label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required autocomplete="email" autofocus>
+<div class="actions"><a class="fine" href="{% url 'login' %}">Retour à la connexion</a><button class="btn" type="submit">Envoyer le lien</button></div></form>
+{% endblock %}

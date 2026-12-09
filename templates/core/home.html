@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load static %}{% block title %}Formations scoutes{% endblock %}{% block content %}
+<section class="hero">
+<div>
+<h1>De l'inscription au badge, vos formations scoutes au même endroit</h1>
+<p class="lead">Inscrivez-vous en quelques étapes, réglez votre formation par mobile money, présentez votre badge QR au formateur. Chaque district gère ses formations, ses paiements et ses comités.</p>
+<div class="actions"><a class="btn lg" href="{% url 'register' %}">Créer mon compte</a><a class="btn lg ghost" href="{% url 'login' %}">J'ai déjà un compte</a></div>
+</div>
+<div class="idcard" aria-hidden="true">
+<div class="hd"><img src="{% static 'img/logo.svg' %}" alt=""><div><b>Chefuniteplus</b><small>Badge d'accès</small></div></div>
+<div class="band"></div>
+<div class="bd"><h3>Prénom Nom</h3><p>Formation de formateurs</p><p>District de Kinshasa</p>
+<div class="qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/>
+<path fill="#4a1d66" d="M1 1h7v7H1zM13 1h7v7h-7zM1 13h7v7H1z"/><path fill="#fff" d="M2 2h5v5H2zM14 2h5v5h-5zM2 14h5v5H2z"/><path fill="#4a1d66" d="M3 3h3v3H3zM15 3h3v3h-3zM3 15h3v3H3zM10 1h2v2h-2zM10 5h1v3h-1zM9 9h3v1H9zM13 9h2v2h-2zM16 10h3v2h-3zM9 12h2v3H9zM12 13h3v1h-3zM16 14h2v3h-2zM13 16h2v3h-2zM10 17h2v2h-2zM18 18h2v2h-2z"/></svg></div></div>
+<div class="ft"><span>Payé</span><span>Valable pour tous les modules</span></div>
+</div>
+</section>
+
+<h2>Comment ça marche</h2>
+<ol class="flow">
+<li><b>Inscrivez-vous</b><span>Sept étapes courtes, que vous pouvez reprendre à tout moment. Niveau RAS : accès immédiat.</span></li>
+<li><b>Faites valider votre niveau</b><span>Votre DP vérifie vos justificatifs, puis vous recevez un code à 6 chiffres par e-mail.</span></li>
+<li><b>Choisissez et payez</b><span>Les formations de votre district et de votre niveau. Vous voyez le nom du bénéficiaire avant de payer.</span></li>
+<li><b>Pointez avec votre badge</b><span>Téléchargez votre badge QR. Le formateur le scanne à chaque module.</span></li>
+</ol>
+<div class="trust"><svg class="i"><use href="#i-shield"/></svg><div><b>Vos paiements restent sous votre contrôle.</b> Chefuniteplus ne vous demandera jamais votre code PIN mobile money. Vos données personnelles sont protégées conformément au Code du numérique de la RDC : vous pouvez les télécharger ou supprimer votre compte à tout moment.</div></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Données{% endblock %}{% block content %}
+<h1>Données (Admin général)</h1>
+<p class="muted">Accès complet en lecture et écriture. Chaque modification est journalisée. Les secrets (empreintes, 2FA) ne sont jamais affichés.</p>
+<div class="table-wrap"><table><thead><tr><th>Table</th><th>Lignes</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'admin_list' r.slug %}">{{ r.label }}</a></td><td>{{ r.count }}</td><td>{% if r.readonly %}<span class="badge kaki">lecture seule</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

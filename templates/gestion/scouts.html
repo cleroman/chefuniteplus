@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Scouts et niveaux{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Scouts et niveaux</h1><p class="muted">Le niveau de chaque scout, tous districts confondus.</p></div><a class="btn ghost" href="{% url 'g_scouts_csv' %}?{{ request.GET.urlencode }}">Exporter en CSV</a></div>
+<div class="card"><div class="chips">{% for n in resume %}<a class="chip" href="?niveau={{ n.code }}"><b>{{ n.n }}</b> {{ n.libelle }}</a>{% endfor %}<a class="chip" href="?niveau=aucun"><b>{{ sans_niveau }}</b> sans niveau</a></div></div>
+<form method="get" class="card filters">
+<div><label for="q">Recherche</label><input id="q" name="q" value="{{ f.q }}" placeholder="Nom, totem, e-mail"></div>
+<div><label for="niveau">Niveau</label><select id="niveau" name="niveau"><option value="">Tous</option>{% for n in niveaux %}<option value="{{ n.code }}" {% if f.niveau == n.code %}selected{% endif %}>{{ n.libelle }}</option>{% endfor %}<option value="aucun" {% if f.niveau == 'aucun' %}selected{% endif %}>Sans niveau</option></select></div>
+<div><label for="district">District</label><select id="district" name="district"><option value="">Tous</option>{% for d in districts %}<option value="{{ d.id }}" {% if f.district == d.id|stringformat:"s" %}selected{% endif %}>{{ d.nom }}</option>{% endfor %}</select></div>
+<div><label for="statut">Statut</label><select id="statut" name="statut"><option value="">Tous</option>{% for k, v in statuses %}<option value="{{ k }}" {% if f.statut == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div class="fa"><button class="btn" type="submit">Filtrer</button></div></form>
+<div class="table-wrap"><table><thead><tr><th>Scout</th><th>District</th><th>Niveau</th><th>Niveau demandé</th><th>Statut</th>{% if cup.role == 'admin' %}<th></th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.name }}</b>{% if r.u.totem %} « {{ r.u.totem }} »{% endif %}<br><span class="muted">{{ r.u.email }}</span></td><td>{{ r.district|default:"—" }}</td>
+<td>{% if r.niveau %}<span class="badge vert">{{ r.niveau }}</span>{% else %}<span class="badge">Aucun</span>{% endif %}</td><td>{{ r.demande|default:"—" }}</td><td>{{ r.status }}</td>
+{% if cup.role == 'admin' %}<td><a class="btn small ghost" href="{% url 'admin_edit' 'users' r.u.id %}">Modifier</a></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucun scout ne correspond à ces filtres.</td></tr>{% endfor %}</tbody></table></div>
+{% include "gestion/_pager.html" %}
+{% endblock %}

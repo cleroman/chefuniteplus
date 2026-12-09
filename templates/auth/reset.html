@@ -1,0 +1,8 @@
+{% extends "auth/base_auth.html" %}{% block title %}Nouveau mot de passe{% endblock %}
+{% block aside %}<h2>Nouveau mot de passe</h2><p>Toutes vos sessions ouvertes seront fermées après le changement.</p>{% endblock %}
+{% block form %}<h1>Choisir un nouveau mot de passe</h1>
+<form method="post">{% csrf_token %}
+<label for="password">Nouveau mot de passe</label><input id="password" name="password" type="password" required minlength="10" autocomplete="new-password" autofocus>
+<label for="password2">Confirmation</label><input id="password2" name="password2" type="password" required autocomplete="new-password">
+<div class="actions"><span></span><button class="btn" type="submit">Enregistrer</button></div></form>
+{% endblock %}

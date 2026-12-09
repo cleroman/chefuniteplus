@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Préparations de modules{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Préparations de modules</h1><p class="muted">Les fichiers Word déposés par les formateurs de votre district. Lisez chaque préparation, puis validez-la ou demandez des corrections.{% if todo %} <b>{{ todo }}</b> à valider.{% endif %}</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Module</th><th>Formation</th><th>Formateur</th><th>Déposée le</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for x in rows %}<tr><td><b>{{ x.designation }}</b></td><td>{{ x.formation.titre }}</td><td>{{ x.trainer }}</td><td>{{ x.prep_submitted_at|date:"d/m/Y H:i" }}</td>
+<td><span class="badge {% if x.prep_status == 'validee' %}vert{% elif x.prep_status == 'a_corriger' %}rouge{% else %}kaki{% endif %}">{{ x.status_label }}</span></td>
+<td><a class="btn small {% if x.prep_status == 'soumise' %}vert{% else %}ghost{% endif %}" href="{% url 'dp_module_prep' x.id %}">{% if x.prep_status == 'soumise' %}Examiner{% else %}Voir{% endif %}</a></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucune préparation déposée pour l'instant. Elles apparaîtront ici dès qu'un formateur de votre district en déposera une.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

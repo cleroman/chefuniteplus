@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Ma promotion{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Ma promotion</h1></div></div>
+{% if promo %}<div class="card narrow"><p>Vous avez une promotion en attente : <b>{% if promo.kind == 'role' %}directeur pédagogique{% else %}niveau « {{ promo.target_niveau.libelle }} »{% endif %}</b>.</p>
+<p>Ouvrez vos <a href="{% url 'notifications' %}">notifications</a> : le code à 6 chiffres y a été déposé. Il est valable 24 h, avec 3 essais.</p>
+<form method="post">{% csrf_token %}<label for="code">Code à 6 chiffres</label><input id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+<div class="actions"><span class="fine muted">{{ promo.attempts }}/3 essai(s) utilisé(s)</span><button class="btn vert" type="submit">Confirmer ma promotion</button></div></form></div>
+{% else %}<div class="card empty"><p><b>Aucune promotion en attente.</b></p><p class="muted">Quand votre DP ou le DPG vous promouvra, un code apparaîtra dans vos notifications.</p></div>{% endif %}
+{% endblock %}

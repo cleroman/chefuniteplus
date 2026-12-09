@@ -1,0 +1,7 @@
+{% extends "auth/base_auth.html" %}{% block title %}Invitation{% endblock %}
+{% block aside %}<h2>Vous êtes invité{% if inv %} comme {% if inv.kind == 'dp' %}directeur provincial{% else %}{{ inv.kind }}{% endif %}{% endif %}</h2><p>Complétez votre profil et choisissez un mot de passe pour activer votre espace.</p>
+{% include "auth/_roles.html" with hl=inv.kind %}{% endblock %}
+{% block form %}<h1>Finaliser mon compte</h1>
+<form method="post">{% csrf_token %}{% if inv and not inv.email %}<label for="email">Votre adresse e-mail (pour vous connecter)</label><input id="email" name="email" type="email" value="{{ form.email|default:'' }}" required autocomplete="email">{% endif %}{% include "auth/_account_fields.html" %}
+<div class="actions"><span></span><button class="btn" type="submit">Créer mon compte</button></div></form>
+{% endblock %}

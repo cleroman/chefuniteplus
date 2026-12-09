@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Mon compte{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Mon compte</h1><p class="muted">Vos informations personnelles et vos droits sur vos données.</p></div></div>
+<div class="card profilehead">
+<div class="ph-av">{% if u.photo_storage_key %}<img src="{% url 'photo_file' u.id %}" alt="Ma photo">{% else %}{{ initial }}{% endif %}</div>
+<div class="ph-main"><h2>{{ u.prenom }} {{ u.nom }}{% if u.totem %} <span class="muted">« {{ u.totem }} »</span>{% endif %}</h2>
+<p>{{ u.email }}{% if u.phone %} · {{ u.phone }}{% endif %}</p>
+<div class="chips"><span class="badge">{{ role_label }}</span>{% if u.niveau_id %}<span class="badge vert">Niveau {{ u.niveau_id }}</span>{% endif %}{% if u.district_id %}<span class="badge kaki">{{ u.district.nom }}</span>{% endif %}<span class="muted fine">Membre depuis le {{ u.created_at|date:"d/m/Y" }}</span></div></div>
+{% if qr %}<div class="ph-qr"><div class="qr">{{ qr|safe }}</div><p class="muted fine">Mon QR de profil</p></div>{% endif %}
+</div>
+<div class="grid2">
+<form method="post" class="card">{% csrf_token %}<h3>Mon profil</h3><input type="hidden" name="action" value="profile"><div class="row">
+<div><label for="nom">Nom</label><input id="nom" name="nom" value="{{ profile.nom|default:'' }}" required></div>
+<div><label for="postnom">Post-nom</label><input id="postnom" name="postnom" value="{{ profile.postnom|default:'' }}"></div>
+<div><label for="prenom">Prénom</label><input id="prenom" name="prenom" value="{{ profile.prenom|default:'' }}" required></div>
+<div><label for="totem">Totem</label><input id="totem" name="totem" value="{{ profile.totem|default:'' }}"></div>
+<div><label for="genre">Genre</label><select id="genre" name="genre"><option value="M" {% if profile.genre == 'M' %}selected{% endif %}>Masculin</option><option value="F" {% if profile.genre == 'F' %}selected{% endif %}>Féminin</option></select></div></div>
+<div class="actions"><span></span><button class="btn" type="submit">Enregistrer</button></div></form>
+<div class="card"><h3>Mes données</h3><p class="muted">Vous pouvez télécharger à tout moment toutes les données que Chefuniteplus conserve à votre sujet (droit d'accès et de portabilité).</p>
+<p><a class="btn ghost" href="{% url 'export_data' %}">Télécharger mes données (JSON)</a></p>
+<h3>Supprimer mon compte</h3>
+{% if pending_delete %}<div class="alert">Votre demande du {{ pending_delete.created_at|date:"d/m/Y" }} est en cours d'examen par un responsable. Votre compte reste actif d'ici là.</div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel_delete"><button class="btn ghost" type="submit">Annuler ma demande</button></form>
+{% else %}{% if last_delete %}<p class="muted fine">Dernière demande : {% if last_delete.status == "approuvee" %}approuvée{% else %}refusée{% endif %} le {{ last_delete.decided_at|date:"d/m/Y" }}{% if last_delete.decision_note %} — {{ last_delete.decision_note }}{% endif %}.</p>{% endif %}
+<p class="muted">Pour des raisons de sécurité, vous ne pouvez pas supprimer votre compte vous-même : vous envoyez une demande, qu'un responsable examine. Une fois approuvée, vos données personnelles sont anonymisées (les paiements sont conservés sans lien d'identité).</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="request_delete">
+<label for="reason">Motif (facultatif)</label><input id="reason" name="reason" maxlength="300">
+<label for="pw">Confirmez avec votre mot de passe</label><input id="pw" name="password" type="password" required autocomplete="current-password">
+<p><button class="btn rouge" type="submit">Demander la suppression</button></p></form>{% endif %}</div>
+</div>
+{% endblock %}

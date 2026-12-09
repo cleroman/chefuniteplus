@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Supervision{% endblock %}{% block content %}
+<h1>Supervision</h1>
+<div class="grid"><div class="card"><div class="stat">{{ rate|default:"—" }}</div>CDF pour 1 USD (taux courant)</div></div>
+<h2>Par district</h2>
+{% for s in stats %}<div class="card"><strong>{{ s.district }}</strong> — {{ s.formations_publiees }} formation(s) publiée(s)
+<p class="muted">Inscriptions : {{ s.inscriptions }} (dont payées : {{ s.inscriptions_payees }}) · Revenus : {{ s.revenus_usd|floatformat:2 }} USD / {{ s.revenus_cdf|floatformat:0 }} CDF</p>
+<div class="bar-chart k w{{ s.pct_inscriptions }}"></div><div class="bar-chart v w{{ s.pct_payes }}"></div><div class="bar-chart w{{ s.pct_usd }}"></div>
+<p class="muted">▬ inscriptions · ▬ payées · ▬ revenus USD</p></div>
+{% empty %}<p class="muted">Aucun district.</p>{% endfor %}
+<h2>Rapports des DP</h2>
+{% for r in reports %}<div class="card"><strong>{{ r.titre }}</strong> — {{ r.district_nom }} ({{ r.periode_debut|date:"d/m/Y" }} → {{ r.periode_fin|date:"d/m/Y" }})
+<p>{{ r.resume|linebreaksbr }}</p>
+{% if r.status == 'soumis' %}<form method="post" class="row">{% csrf_token %}<input type="hidden" name="action" value="review_report"><input type="hidden" name="report_id" value="{{ r.id }}">
+<div><label for="n-{{ r.id }}">Observation</label><input id="n-{{ r.id }}" name="note" maxlength="500"></div>
+<div><br><button class="btn vert" name="decision" value="valide">Valider</button> <button class="btn rouge" name="decision" value="rejete">Rejeter</button></div></form>
+{% elif r.status == 'valide' %}<span class="badge vert">Validé</span>{% else %}<span class="badge rouge">Rejeté</span>{% endif %}</div>
+{% empty %}<p class="muted">Aucun rapport.</p>{% endfor %}
+<h2>Taux de change USD → CDF</h2>
+<form method="post" class="card narrow">{% csrf_token %}<input type="hidden" name="action" value="set_rate"><label for="rate">1 USD =</label><input id="rate" name="rate" inputmode="decimal" required><p><button class="btn" type="submit">Enregistrer</button></p></form>
+<h2>Districts</h2>
+<div class="table-wrap"><table><tbody>{% for d in districts %}<tr><td>{{ d.province }}</td><td>{{ d.nom }}</td><td>{% if d.has_dp %}<span class="badge vert">DP assigné</span>{% else %}<span class="badge kaki">Sans DP</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid">
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="create_district"><strong>Créer un district</strong>
+<label for="province">Province</label><select id="province" name="province">{% for p in provinces %}<option value="{{ p.id }}">{{ p.nom }}</option>{% endfor %}</select>
+<label for="dnom">Nom</label><input id="dnom" name="nom" required><p><button class="btn small" type="submit">Créer</button></p></form>
+{% if wa_link %}<div class="card"><p><b>Message WhatsApp prêt.</b> Cliquez pour l'envoyer depuis votre WhatsApp.</p><p><a class="btn vert" href="{{ wa_link }}" target="_blank" rel="noopener">Ouvrir WhatsApp</a></p></div>{% endif %}
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="invite_dp"><strong>Inviter un DP</strong>
+<label for="district">District</label><select id="district" name="district">{% for d in districts %}{% if not d.has_dp %}<option value="{{ d.id }}">{{ d.province }} — {{ d.nom }}</option>{% endif %}{% endfor %}</select>
+{% include "dp/_invite_fields.html" %}<p><button class="btn small" type="submit">Envoyer l'invitation</button></p></form></div>
+{% endblock %}

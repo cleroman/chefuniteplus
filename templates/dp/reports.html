@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Rapports{% endblock %}{% block content %}
+<h1>Rapports au DPG</h1>
+<form method="post" class="card">{% csrf_token %}<label for="titre">Titre</label><input id="titre" name="titre" required>
+<div class="row"><div><label for="debut">Du</label><input id="debut" name="debut" type="date" required></div><div><label for="fin">Au</label><input id="fin" name="fin" type="date" required></div></div>
+<label for="resume">Résumé</label><textarea id="resume" name="resume" rows="5" required maxlength="5000"></textarea><p><button class="btn" type="submit">Transmettre</button></p></form>
+{% for r in rows %}<div class="card"><strong>{{ r.titre }}</strong> ({{ r.periode_debut|date:"d/m/Y" }} → {{ r.periode_fin|date:"d/m/Y" }})
+{% if r.status == 'valide' %}<span class="badge vert">Validé</span>{% elif r.status == 'rejete' %}<span class="badge rouge">Rejeté</span>{% else %}<span class="badge kaki">En attente</span>{% endif %}
+{% if r.review_note %}<p class="muted">{{ r.review_note }}</p>{% endif %}</div>{% endfor %}
+{% endblock %}

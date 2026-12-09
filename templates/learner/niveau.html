@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Validation du dossier{% endblock %}{% block content %}
+<div class="auth"><aside class="auth-side"><h2>Dossier envoyé</h2><p>Votre DP vérifie vos justificatifs. Vous recevez ensuite un code à 6 chiffres par e-mail pour activer votre compte.</p><ul class="perks"><li>Compte créé</li><li>Dossier transmis au DP de votre district</li><li>Activation avec le code reçu par e-mail</li></ul></aside><section class="auth-main"><h1>Votre dossier est envoyé</h1>
+{% if awaiting_district %}
+<p>Votre district est en cours d'examen par le DPG. Votre dossier sera traité dès sa décision : vous serez notifié.</p>
+{% elif pending %}
+<p>Votre demande pour le niveau <strong>{{ pending.niveau_code }}</strong> est en cours de vérification par votre DP (réponse avant le {{ pending.deadline_at|date:"d/m/Y H:i" }}).</p>
+<p>Quand elle sera validée, vous recevrez un <strong>code à 6 chiffres par e-mail</strong> (valable 15 minutes, 3 essais).</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="code">
+<label for="code">Code reçu par e-mail</label><input id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+<p><button class="btn vert" type="submit">Activer mon compte</button></p></form>
+{% else %}
+<div class="alert">{% if not current %}Votre dossier n'a pas encore de demande de niveau. Reprenez-le pour le renvoyer.{% else %}Votre dernière demande ({{ current.niveau_id }}) a été{% endif %}{% if current %} {% if current and current.status == 'refusee' %}refusée{% else %}clôturée sans réponse{% endif %}.{% if current and current.review_note %} Motif : {{ current.review_note }}{% endif %}{% endif %}</div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="reopen"><p><button class="btn" type="submit">Corriger mon dossier et renvoyer</button></p></form>
+{% endif %}</section></div>
+{% endblock %}

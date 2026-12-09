@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Districts suggérés{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Districts suggérés</h1><p class="muted">Un inscrit dont le district n'existe pas peut en proposer un. L'accepter crée le district et rattache l'inscrit ; le refuser le ramène à l'étape 2 de son inscription.</p></div></div>
+{% for s in pending %}<div class="card"><div class="split"><div><b>{{ s.nom }}</b> <span class="badge kaki">{{ s.province.nom|default:"Province non précisée" }}</span><br><span class="muted">Proposé par {{ s.user.prenom }} {{ s.user.nom }} ({{ s.user.email }}) le {{ s.created_at|date:"d/m/Y H:i" }}</span></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="sug_id" value="{{ s.id }}">
+<label for="n-{{ s.id }}">Nom du district</label><input id="n-{{ s.id }}" name="nom" value="{{ s.nom }}" maxlength="120">
+<label for="p-{{ s.id }}">Province</label><select id="p-{{ s.id }}" name="province">{% for p in provinces %}<option value="{{ p.id }}" {% if p.id == s.province_id %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}</select>
+<p><button class="btn vert" name="decision" value="accepter">Créer le district</button> <button class="btn ghost" name="decision" value="refuser">Refuser</button></p></form></div></div>
+{% empty %}<div class="card empty"><p><b>Aucune suggestion en attente.</b></p><p class="muted">Les districts proposés par les inscrits apparaîtront ici.</p></div>{% endfor %}
+<h2>Dernières décisions</h2>
+<div class="table-wrap"><table><thead><tr><th>District</th><th>Province</th><th>Inscrit</th><th>Décision</th></tr></thead><tbody>
+{% for s in history %}<tr><td>{{ s.nom }}</td><td>{{ s.province.nom|default:"—" }}</td><td>{{ s.user.email }}</td><td><span class="badge {% if s.status == 'acceptee' %}vert{% else %}rouge{% endif %}">{% if s.status == 'acceptee' %}Acceptée{% else %}Refusée{% endif %}</span> {{ s.decided_at|date:"d/m/Y" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Aucune décision pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

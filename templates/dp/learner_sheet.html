@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Fiche apprenant{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>{{ u.prenom }} {{ u.postnom }} {{ u.nom }}</h1><p class="muted">{% if u.totem %}« {{ u.totem }} » · {% endif %}{{ u.email }} · {{ u.phone|default:"—" }}</p></div><a class="btn ghost" href="{% url 'dp_learners' %}">Retour à la liste</a></div>
+<div class="card"><h2>Profil</h2><dl class="sum">
+<div><dt>Date de naissance</dt><dd>{{ u.date_naissance|date:"d/m/Y"|default:"—" }}</dd></div>
+<div><dt>Adresse</dt><dd>{{ u.adresse|default:"—" }}</dd></div>
+<div><dt>Groupe</dt><dd>{{ u.groupe.nom|default:"—" }}</dd></div>
+<div><dt>Profession / études</dt><dd>{{ u.profession|default:"—" }} · {{ u.etudes|default:"—" }}</dd></div>
+<div><dt>Niveau scout</dt><dd>{{ u.niveau_scout|default:"—" }}</dd></div>
+<div><dt>Niveau de formation</dt><dd>{{ u.niveau_id|default:u.niveau_demande_id|default:"—" }}</dd></div></dl></div>
+<div class="card"><h2>Santé et contacts d'urgence</h2><p class="fine">Données sensibles : leur consultation est journalisée. À utiliser uniquement en cas d'urgence pendant une formation.</p>
+<h3>Antécédents déclarés</h3>{% if u.sante %}<ul>{% for s in u.sante %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<p class="muted">Aucun antécédent déclaré.</p>{% endif %}
+<h3>Contacts d'urgence</h3>{% for c in u.urgences %}<p><b>{{ c.nom }}</b>{% if c.lien %} · {{ c.lien }}{% endif %} · <a href="tel:{{ c.phone }}">{{ c.phone }}</a></p>{% empty %}<p class="muted">Aucun contact renseigné.</p>{% endfor %}</div>
+<div class="card"><h2>Inscriptions</h2><ul>{% for e in enrolls %}<li>{{ e.formation.titre }} — {% if e.status == 'payee' %}payée{% else %}{{ e.status }}{% endif %}</li>{% empty %}<li class="muted">Aucune inscription.</li>{% endfor %}</ul></div>
+{% endblock %}

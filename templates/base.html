@@ -1,0 +1,99 @@
+{% load static %}<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b1142">
+<title>{% block title %}{{ site_cfg.site_name }}{% endblock %} · {{ site_cfg.site_name }}</title>
+<link rel="icon" href="{% static 'img/logo.svg' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">
+</head><body{% if not cup %} class="public"{% endif %}>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M9 7h6"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4zM14 6v12"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h13v4M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2zM16 14h2"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 010 5.6M21 20c0-2.6-1.6-4.8-4-5.6"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</defs></svg>
+{% with p=request.path %}
+{% if cup %}<input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Ouvrir le menu">{% endif %}
+<header class="topbar"><div class="in">
+{% if cup %}<label for="navtoggle" class="burger" aria-hidden="true"><svg class="i"><use href="#i-menu"/></svg></label>{% endif %}
+<a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt="">{{ site_cfg.site_name }}</a>
+<span class="spacer"></span>
+{% if cup %}<a class="bell" href="{% url 'notifications' %}" aria-label="Notifications{% if unread %} ({{ unread }} non lues){% endif %}"><svg class="i"><use href="#i-bell"/></svg>{% if unread %}<b>{{ unread }}</b>{% endif %}</a><div class="who"><span><b>{{ cup.prenom|default:cup.email }}</b>{{ role_label }}</span><div class="avatar-s" aria-hidden="true">{{ initial }}</div></div>
+{% else %}<nav class="toplinks" aria-label="Accès"><a href="{% url 'login' %}">Connexion</a><a class="cta" href="{% url 'register' %}">Créer un compte</a></nav>{% endif %}
+</div></header>
+{% if cup %}<div class="shell">
+<nav class="side" aria-label="Navigation principale">
+{% if cup.status != 'actif' %}
+<a href="{% if cup.role == 'apprenant' %}{% url 'wizard' %}{% else %}{% url 'mfa_setup' %}{% endif %}" class="on"><svg class="i"><use href="#i-shield"/></svg>{% if cup.role == 'apprenant' %}Terminer l'inscription{% else %}Sécuriser mon compte{% endif %}</a>
+{% elif cup.role == 'apprenant' %}
+<a href="{% url 'dashboard' %}" class="{% if 'tableau-de-bord' in p %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+<a href="{% url 'formations' %}" class="{% if p == '/formations/' or 'formations/' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'enrollments' %}" class="{% if 'mes-inscriptions' in p or 'paiement' in p or 'badge' in p %}on{% endif %}"><svg class="i"><use href="#i-ticket"/></svg>Mes inscriptions</a>
+{% elif cup.role == 'dp' %}
+<a href="{% url 'dashboard' %}" class="{% if 'tableau-de-bord' in p %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+<h4>Formations</h4>
+<a href="{% url 'dp_formations' %}" class="{% if 'dp/formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Mes formations</a>
+<a href="{% url 'dp_invitations' %}" class="{% if 'dp/invitations' in p %}on{% endif %}"><svg class="i"><use href="#i-mail"/></svg>Formateurs</a>
+<h4>Validations</h4>
+<a href="{% url 'promotions' %}" class="{% if 'promotions' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Promotions et niveaux</a>
+<a href="{% url 'dp_payments' %}" class="{% if 'dp/paiements' in p %}on{% endif %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
+<a href="{% url 'dp_preps' %}" class="{% if 'dp/preparations' in p %}on{% endif %}"><svg class="i"><use href="#i-file"/></svg>Préparations de modules</a>
+<a href="{% url 'dp_learners' %}" class="{% if 'dp/apprenants' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
+<a href="{% url 'dp_requests' %}" class="{% if 'dp/demandes' in p %}on{% endif %}"><svg class="i"><use href="#i-inbox"/></svg>Demandes de niveau</a>
+<h4>District</h4>
+<a href="{% url 'dp_groupes' %}" class="{% if 'dp/groupes' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Groupes et comités</a>
+<a href="{% url 'dp_reports' %}" class="{% if 'dp/rapports' in p %}on{% endif %}"><svg class="i"><use href="#i-file"/></svg>Rapports</a>
+<a href="{% url 'dp_accounts' %}" class="{% if 'comptes-paiement' in p %}on{% endif %}"><svg class="i"><use href="#i-card"/></svg>Comptes de paiement</a>
+{% elif cup.role == 'formateur' %}
+<a href="{% url 'dashboard' %}" class="{% if 'tableau-de-bord' in p %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+<a href="{% url 'trainer_modules' %}" class="{% if p == '/formateur/' or 'pointage' in p or 'seance' in p %}on{% endif %}"><svg class="i"><use href="#i-scan"/></svg>Mes modules</a>
+<a href="{% url 'my_learners' %}" class="{% if 'formateur/apprenants' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Mes apprenants</a>
+<a href="{% url 'formations' %}" class="{% if 'formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+{% else %}
+<a href="{% url 'gestion' %}" class="{% if p == '/gestion/' %}on{% endif %}"><svg class="i"><use href="#i-home"/></svg>Tableau de bord</a>
+<h4>Suivi</h4>
+<a href="{% url 'g_payments' %}" class="{% if 'gestion/paiements' in p %}on{% endif %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
+<a href="{% url 'g_scouts' %}" class="{% if 'gestion/scouts' in p %}on{% endif %}"><svg class="i"><use href="#i-user"/></svg>Scouts et niveaux</a>
+<a href="{% url 'g_proofs' %}" class="{% if 'gestion/preuves' in p %}on{% endif %}"><svg class="i"><use href="#i-file"/></svg>Preuves de formation</a>
+<h4>Direction</h4>
+<a href="{% url 'promotions' %}" class="{% if 'promotions' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Promotions et niveaux</a>
+<a href="{% url 'g_directeurs' %}" class="{% if 'gestion/directeurs' in p %}on{% endif %}"><svg class="i"><use href="#i-users"/></svg>Directeurs</a>
+<a href="{% url 'supervision' %}" class="{% if 'supervision' in p %}on{% endif %}"><svg class="i"><use href="#i-chart"/></svg>Districts et rapports</a>
+<a href="{% url 'g_districts' %}" class="{% if 'gestion/districts' in p %}on{% endif %}"><svg class="i"><use href="#i-inbox"/></svg>Districts suggérés</a>
+<a href="{% url 'g_deletions' %}" class="{% if 'gestion/suppressions' in p %}on{% endif %}"><svg class="i"><use href="#i-inbox"/></svg>Suppressions de compte</a>
+<a href="{% url 'g_formations' %}" class="{% if 'gestion/formations' in p %}on{% endif %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+{% if cup.role == 'admin' %}<h4>Administration</h4>
+<a href="{% url 'g_appearance' %}" class="{% if 'gestion/apparence' in p %}on{% endif %}"><svg class="i"><use href="#i-menu"/></svg>Apparence du site</a>
+<a href="{% url 'admin_index' %}" class="{% if '/admin/' in p %}on{% endif %}"><svg class="i"><use href="#i-db"/></svg>Données</a>
+<a href="{% url 'administration' %}" class="{% if 'administration' in p %}on{% endif %}"><svg class="i"><use href="#i-shield"/></svg>Audit et sécurité</a>{% endif %}
+{% endif %}
+<h4>Mon espace</h4>
+<a href="{% url 'member_card' %}" class="{% if 'mon-badge' in p %}on{% endif %}"><svg class="i"><use href="#i-ticket"/></svg>Mon badge</a>
+<a href="{% url 'account' %}" class="{% if 'mon-compte' in p %}on{% endif %}"><svg class="i"><use href="#i-user"/></svg>Mon compte</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit"><svg class="i"><use href="#i-out"/></svg>Déconnexion</button></form>
+</nav>
+{% endif %}
+{% if cup %}<div><div class="content">{% else %}<main>{% endif %}
+{% if site_cfg.announcement %}<div class="banner" role="note">{{ site_cfg.announcement }}</div>{% endif %}
+{% if promo_pending %}<div class="banner" role="note">Une promotion vous attend. <a href="{% url 'my_promotion' %}">Saisir mon code de confirmation</a></div>{% endif %}
+{% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+{% if cup %}</div>{% else %}</main>{% endif %}
+<footer class="foot"><svg class="i"><use href="#i-shield"/></svg>Chefuniteplus ne vous demandera jamais votre code PIN mobile money, par e-mail, SMS ou téléphone.</footer>
+{% if cup %}</div></div>{% endif %}
+{% endwith %}
+{% block scripts %}{% endblock %}
+<script src="{% static 'js/app.js' %}"></script>
+</body></html>

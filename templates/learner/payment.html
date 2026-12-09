@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Paiement{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Paiement</h1><p class="muted">{{ pay.titre }}</p></div></div>
+<ol class="flow3"><li class="done"><b>1. Souscription</b><span>enregistrée</span></li><li class="{% if pay.status != 'initie' %}done{% endif %}"><b>2. Preuve</b><span>{% if pay.status == 'initie' %}à déposer{% else %}déposée{% endif %}</span></li><li class="{% if pay.status == 'valide' %}done{% endif %}"><b>3. Validation</b><span>{% if pay.status == 'valide' %}validé{% else %}par le DP{% endif %}</span></li><li class="{% if pay.status == 'valide' %}done{% endif %}"><b>4. Badge</b><span>{% if pay.status == 'valide' %}disponible{% else %}après validation{% endif %}</span></li></ol>
+<div class="payee">Envoyez <strong>{{ pay.amount|floatformat:2 }} {{ pay.currency }}</strong> par {{ pay.operator_label }} à :<br>
+<span class="payee-name">{{ pay.payee_name }}</span> <strong>{{ pay.payee_phone }}</strong><br>
+<span class="muted">Si ce nom ne correspond pas à ce que votre DP vous a communiqué, n'envoyez rien. Ne communiquez jamais votre code PIN à un tiers, même se présentant comme un agent Chefuniteplus.</span></div>
+{% if pay.status == 'initie' or pay.status == 'otp_saisi' %}
+<div class="card narrow">
+{% if pay.status == 'otp_saisi' %}<div class="alert">Votre preuve a été soumise. Le Directeur pédagogique de votre district va la vérifier : vous serez notifié dès la validation. Vous pouvez la remplacer ({{ pay.remaining }} soumission(s) restante(s)).</div>{% else %}
+<p>Après le paiement, l'opérateur vous envoie un SMS de confirmation. Renseignez les informations de ce message et joignez sa capture d'écran : c'est la preuve que votre DP vérifie.</p>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="row">
+<div><label for="payer_name">Nom de l'émetteur (celui du SMS)</label><input id="payer_name" name="payer_name" value="{{ pay.payer_name }}" required maxlength="120" autocomplete="name"></div>
+<div><label for="payer_phone">Numéro de l'émetteur (+243)</label><input id="payer_phone" name="payer_phone" value="{{ pay.payer_phone }}" required inputmode="tel" placeholder="990000001" autocomplete="tel-national"></div>
+<div><label for="reference">Code de la transaction (OTP / référence)</label><input id="reference" name="reference" required maxlength="40" autocomplete="off" placeholder="ex. MP2612081234"></div>
+</div>
+<label for="receipt">Capture d'écran du SMS de l'opérateur (JPEG ou PNG, 3 Mo max){% if pay.receipt_storage_key %} — déjà jointe, facultative pour la remplacer{% endif %}</label>
+<input id="receipt" name="receipt" type="file" accept="image/jpeg,image/png"{% if not pay.receipt_storage_key %} required{% endif %}>
+<label for="receipt_cam">Ou prenez-la en photo avec la caméra</label>
+<input id="receipt_cam" name="receipt_cam" type="file" accept="image/*" capture="environment">
+<div class="help"><svg><use href="#i-shield"/></svg><span>La capture doit montrer le montant, le nom du destinataire « {{ pay.payee_name }} », le code de la transaction et la date. Les captures illisibles ou modifiées sont refusées.</span></div>
+<div class="actions"><span class="fine muted">{% if pay.status == 'initie' %}Valable jusqu'au {{ pay.expires_at|date:"d/m/Y H:i" }}.{% else %}Une nouvelle soumission remplace la précédente (journalisé).{% endif %}</span><button class="btn vert" type="submit">{% if pay.status == 'otp_saisi' %}Remplacer la preuve{% else %}Envoyer ma preuve{% endif %}</button></div></form></div>
+{% elif pay.status == 'valide' %}<div class="card next"><span class="badge vert">Paiement validé</span> Votre badge est disponible.<p><a class="btn vert" href="{% url 'badge' pay.enrollment_id %}">Voir mon badge</a> <a class="btn ghost" href="{% url 'badge_pdf' pay.enrollment_id %}">Télécharger le PDF</a></p></div>
+{% else %}<div class="card"><span class="badge rouge">{% if pay.status == 'verrouille' %}Bloqué{% elif pay.status == 'refuse' %}Refusé{% else %}Expiré{% endif %}</span> {% if pay.reject_reason %}{{ pay.reject_reason }}{% else %}Ce paiement n'est plus actif.{% endif %}
+{% if pay.status != 'verrouille' %}<p><a class="btn small" href="{% url 'pay' pay.enrollment_id %}">Recommencer</a></p>{% endif %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Apprenants du district{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Apprenants du district</h1><p class="muted">Cliquez sur un nom pour ouvrir sa fiche, avec ses contacts d'urgence.</p></div></div>
+<form method="get" class="inline"><input name="q" value="{{ q }}" placeholder="Nom, totem ou e-mail" aria-label="Rechercher"><button class="btn small" type="submit">Rechercher</button></form>
+<div class="table-wrap"><table><thead><tr><th>Apprenant</th><th>Totem</th><th>Groupe</th><th>Niveau</th><th>Statut</th></tr></thead><tbody>
+{% for u in rows %}<tr><td><a href="{% url 'dp_learner' u.id %}">{{ u.prenom }} {{ u.nom }}</a></td><td>{{ u.totem|default:"—" }}</td><td>{{ u.groupe.nom|default:"—" }}</td><td>{{ u.niveau_id|default:"—" }}</td><td><span class="badge {% if u.status == 'actif' %}vert{% else %}kaki{% endif %}">{% if u.status == 'actif' %}Actif{% else %}En attente{% endif %}</span></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Aucun apprenant dans votre district pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

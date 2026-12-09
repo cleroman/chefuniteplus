@@ -1,0 +1,27 @@
+{% extends "auth/base_auth.html" %}{% block title %}Inscription{% endblock %}
+{% block aside %}<h2>Rejoignez les formations scoutes de votre district</h2><p>Sept étapes courtes, enregistrées sur le serveur à chaque validation : vous pouvez vous arrêter et reprendre plus tard, même depuis un autre appareil.</p>
+<ul class="perks"><li>Formations de votre district et de votre niveau uniquement</li><li>Paiement mobile money, bénéficiaire affiché avant de payer</li><li>Badge QR signé, téléchargeable en PDF</li><li>Vos données restent sous votre contrôle</li></ul>{% endblock %}
+{% block form %}<h1>Créer mon compte</h1>
+<p class="muted">Étape 1 sur 7 · Identité et compte</p>
+<form method="post">{% csrf_token %}
+<div class="row">
+<div><label for="nom">Nom</label><input id="nom" name="nom" value="{{ form.nom|default:'' }}" required maxlength="80"></div>
+<div><label for="postnom">Post-nom</label><input id="postnom" name="postnom" value="{{ form.postnom|default:'' }}" required maxlength="80"></div>
+<div><label for="prenom">Prénom</label><input id="prenom" name="prenom" value="{{ form.prenom|default:'' }}" required maxlength="80"></div>
+<div><label for="totem">Totem (facultatif)</label><input id="totem" name="totem" value="{{ form.totem|default:'' }}" maxlength="80"></div>
+<div><label for="genre">Genre</label><select id="genre" name="genre" required><option value="">Choisir</option><option value="M" {% if form.genre == 'M' %}selected{% endif %}>Masculin</option><option value="F" {% if form.genre == 'F' %}selected{% endif %}>Féminin</option></select></div>
+<div><label for="date_naissance">Date de naissance</label><input id="date_naissance" name="date_naissance" type="date" value="{{ form.date_naissance|default:'' }}" required></div>
+<div><label for="etat_civil">État civil (obligatoire dès 19 ans)</label><select id="etat_civil" name="etat_civil"><option value="">Non précisé</option>{% for k, v in etats %}<option value="{{ k }}" {% if form.etat_civil == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div><label for="nationalite">Nationalité</label><input id="nationalite" name="nationalite" value="{{ form.nationalite|default:'Congolaise' }}" maxlength="60"></div>
+<div><label for="province">Province</label><select id="province" name="province" required><option value="">Choisir</option>{% for p in provinces %}<option value="{{ p.id }}" {% if form.province == p.id|stringformat:"s" %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}</select></div>
+<div><label for="phone">Téléphone (+243)</label><input id="phone" name="phone" value="{{ form.phone|default:'' }}" required inputmode="tel" placeholder="990000001" autocomplete="tel-national"></div>
+</div>
+<label for="adresse">Adresse du domicile</label><input id="adresse" name="adresse" value="{{ form.adresse|default:'' }}" required maxlength="200" autocomplete="street-address">
+<div class="row">
+<div><label for="login">Identifiant de connexion</label><input id="login" name="login" value="{{ form.login|default:'' }}" required minlength="3" maxlength="40" autocomplete="username" autocapitalize="none"></div>
+<div><label for="email">Adresse e-mail personnelle</label><input id="email" name="email" type="email" value="{{ form.email|default:'' }}" required autocomplete="email"></div>
+<div><label for="password">Mot de passe (10 caractères minimum)</label><input id="password" name="password" type="password" required minlength="10" autocomplete="new-password"></div>
+<div><label for="password2">Confirmation</label><input id="password2" name="password2" type="password" required minlength="10" autocomplete="new-password"></div>
+</div>
+<div class="actions"><span class="fine">Déjà inscrit ? <a href="{% url 'login' %}">Connexion</a></span><button class="btn" type="submit">Créer mon compte</button></div></form>
+{% endblock %}

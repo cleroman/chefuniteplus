@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Mes inscriptions{% endblock %}{% block content %}
+<h1>Mes inscriptions</h1>
+{% for r in rows %}<div class="card"><strong>{{ r.titre }}</strong> — {{ r.prix_usd|floatformat:2 }} USD
+{% if r.status == 'payee' %}<span class="badge vert">Payée</span> <a class="btn small vert" href="{% url 'badge' r.id %}">Badge QR</a> <a class="btn small ghost" href="{% url 'badge_pdf' r.id %}">Badge PDF</a>
+{% elif r.payment_status == 'otp_saisi' %}<span class="badge kaki">Vérification en cours</span> <a class="btn small ghost" href="{% url 'payment' r.payment_id %}">Détails</a>
+{% elif r.status == 'annulee' %}<span class="badge rouge">Annulée</span>
+{% else %}<span class="badge rouge">À régler</span> <a class="btn small" href="{% url 'pay' r.id %}">Payer</a>{% endif %}</div>
+{% empty %}<p class="muted">Vous n'êtes inscrit à aucune formation.</p>{% endfor %}
+{% endblock %}

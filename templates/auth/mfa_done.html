@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}2FA activée{% endblock %}{% block content %}
+<div class="narrow card"><h1>Double authentification activée ✔</h1>
+<div class="alert"><strong>Conservez ces codes de récupération.</strong> Chacun ne sert qu'une fois et ne sera plus jamais affiché.</div>
+<div class="codes">{% for c in codes %}<div>{{ c }}</div>{% endfor %}</div>
+<p><a class="btn" href="{% url 'home' %}">Continuer</a></p></div>
+{% endblock %}

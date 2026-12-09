@@ -1,0 +1,35 @@
+# Blueprint Render : New > Blueprint > choisir le depot GitHub. Cree le site web + la base PostgreSQL.
+services:
+  - type: web
+    name: chefuniteplus
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: waitress-serve --port=$PORT --threads=8 chefuniteplus.wsgi:application
+    healthCheckPath: /connexion/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase: {name: chefuniteplus-db, property: connectionString}
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: APP_HASH_PEPPER
+        generateValue: true
+      - key: TRUSTED_PROXY
+        value: "1"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: chefuniteplus.onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://chefuniteplus.onrender.com
+      - key: SITE_URL
+        value: https://chefuniteplus.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+databases:
+  - name: chefuniteplus-db
+    plan: free

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Suppressions de compte{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Demandes de suppression</h1><p class="muted">Personne ne peut supprimer son propre compte : un autre responsable examine chaque demande. L'approbation anonymise les données personnelles ; les paiements sont conservés sans lien d'identité.</p></div></div>
+{% for x in pending %}<div class="card"><div class="split"><div><b>{{ x.name }}</b> <span class="badge">{{ x.r.user.role }}</span><br><span class="muted">{{ x.r.user.email }} · demandé le {{ x.r.created_at|date:"d/m/Y H:i" }}</span>
+<p>{% if x.r.reason %}Motif : {{ x.r.reason }}{% else %}<span class="muted">Aucun motif indiqué.</span>{% endif %}</p></div>
+{% if x.mine %}<span class="badge kaki">Votre propre demande : un autre responsable doit la traiter</span>{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="req_id" value="{{ x.r.id }}"><label for="n-{{ x.r.id }}">Observation (facultatif)</label><input id="n-{{ x.r.id }}" name="note" maxlength="300">
+<p><button class="btn rouge" name="decision" value="approuver">Supprimer le compte</button> <button class="btn ghost" name="decision" value="refuser">Refuser</button></p></form>{% endif %}</div></div>
+{% empty %}<div class="card empty"><p><b>Aucune demande en attente.</b></p><p class="muted">Quand quelqu'un demandera la suppression de son compte, elle apparaîtra ici.</p></div>{% endfor %}
+<h2>Historique</h2>
+<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Demande</th><th>Décision</th><th>Observation</th></tr></thead><tbody>
+{% for x in done %}<tr><td>{{ x.name }}</td><td>{{ x.r.created_at|date:"d/m/Y" }}</td><td><span class="badge {% if x.r.status == 'approuvee' %}rouge{% else %}vert{% endif %}">{% if x.r.status == 'approuvee' %}Supprimé{% else %}Refusée{% endif %}</span> {{ x.r.decided_at|date:"d/m/Y" }}</td><td>{{ x.r.decision_note|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Aucune décision pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

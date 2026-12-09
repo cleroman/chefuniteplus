@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Mes apprenants{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Mes apprenants</h1><p class="muted">Les apprenants payés des formations où vous intervenez, et leur assiduité à vos modules.</p></div></div>
+{% for g in groups %}<div class="sect"><h2>{{ g.f.titre }}</h2><span class="muted">{{ g.rows|length }} apprenant(s) · {{ g.modules|length }} module(s) à vous</span></div>
+<div class="chips">{% for mod in g.modules %}<a class="chip" href="{% url 'module_roster' mod.id %}">{{ mod.designation }} · {{ mod.date_module|date:"d/m" }}</a>{% endfor %}</div>
+<div class="table-wrap"><table><thead><tr><th>Apprenant</th><th>Niveau</th><th>Assiduité à mes modules</th></tr></thead><tbody>
+{% for r in g.rows %}<tr><td><b>{{ r.name }}</b>{% if r.totem %} <span class="muted">« {{ r.totem }} »</span>{% endif %}</td><td>{{ r.niveau|default:"—" }}</td><td>{{ r.seen }} / {{ r.of }}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">Aucun apprenant payé pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+{% empty %}<div class="card empty"><p><b>Aucun module ne vous est attribué.</b></p><p class="muted">Votre directeur provincial vous attribuera des modules.</p></div>{% endfor %}
+{% endblock %}

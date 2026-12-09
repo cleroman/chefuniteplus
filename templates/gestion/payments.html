@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Paiements{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Suivi des paiements</h1><p class="muted">Tous les districts. La validation se fait par le DP du district.</p></div></div>
+<form method="get" class="card filters">
+<div><label for="q">Recherche</label><input id="q" name="q" value="{{ q }}" placeholder="Nom, e-mail ou formation"></div>
+<div><label for="statut">Statut</label><select id="statut" name="statut"><option value="">Tous</option>{% for k, v in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div><label for="district">District</label><select id="district" name="district"><option value="">Tous</option>{% for d in districts %}<option value="{{ d.id }}" {% if district == d.id|stringformat:"s" %}selected{% endif %}>{{ d.nom }}</option>{% endfor %}</select></div>
+<div class="fa"><button class="btn" type="submit">Filtrer</button></div></form>
+<div class="grid"><div class="card stat-card"><div><div class="stat">{{ totals.usd|floatformat:2 }} $</div><p>validés en USD</p></div></div>
+<div class="card stat-card"><div><div class="stat">{{ totals.cdf|floatformat:0 }}</div><p>validés en CDF</p></div></div>
+<div class="card stat-card"><div><div class="stat">{{ totals.n }}</div><p>paiement(s) dans cette vue</p></div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scout</th><th>Formation</th><th>District</th><th>Opérateur</th><th>Montant</th><th>Statut</th>{% if cup.role == 'admin' %}<th>Validation exceptionnelle</th>{% endif %}</tr></thead><tbody>
+{% for p in rows %}<tr><td>{{ p.date|date:"d/m/Y H:i" }}</td><td>{{ p.who }}</td><td>{{ p.formation }}</td><td>{{ p.district }}</td><td>{{ p.operator }}{% if p.payer %}<br><span class="fine muted">{{ p.payer }}</span>{% endif %}</td><td>{{ p.amount|floatformat:2 }} {{ p.currency }}</td><td><span class="badge {{ p.badge }}">{{ p.status }}</span>{% if p.receipt %} <a class="fine" href="{% url 'receipt_file' p.id %}" target="_blank" rel="noopener">reçu</a>{% endif %}</td>{% if cup.role == 'admin' %}<td>{% if p.raw == 'otp_saisi' or p.raw == 'verrouille' %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="payment_id" value="{{ p.id }}"><input name="reason" placeholder="Motif (obligatoire)" minlength="5" maxlength="200" required><button class="btn small ghost" type="submit">Valider</button></form>{% else %}<span class="muted">—</span>{% endif %}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="8" class="muted">Aucun paiement ne correspond à ces filtres.</td></tr>{% endfor %}</tbody></table></div>
+{% include "gestion/_pager.html" %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Notifications{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Notifications</h1><p class="muted">Les événements qui vous concernent : paiements, formations, validations.</p></div></div>
+<div class="card flush">{% for x in rows %}<a class="notif {% if x.new %}new{% endif %}" href="{{ x.n.link|default:'#' }}"><div><b>{{ x.n.title }}</b>{% if x.n.body %}<span>{{ x.n.body }}</span>{% endif %}<small>{{ x.n.created_at|date:"d/m/Y H:i" }}</small></div></a>
+{% empty %}<div class="empty"><p><b>Aucune notification.</b></p><p class="muted">Vous serez prévenu ici dès qu'il y aura du nouveau.</p></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Comptes de paiement{% endblock %}{% block content %}
+<h1>Comptes de réception des paiements</h1>
+<p class="muted">Ces nom et numéro sont affichés à l'apprenant avant tout paiement.</p>
+<div class="table-wrap"><table><thead><tr><th>Opérateur</th><th>Nom du compte</th><th>Numéro</th><th></th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.operator }}</td><td>{{ a.account_name }}</td><td>{{ a.account_phone }}</td><td>{% if a.active %}<form class="inline" method="post">{% csrf_token %}<input type="hidden" name="account_id" value="{{ a.id }}"><button class="btn small rouge" name="action" value="disable">Désactiver</button></form>{% else %}<span class="muted">inactif</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<h2>Ajouter un compte</h2>
+<form method="post" class="card">{% csrf_token %}<div class="row">
+<div><label for="operator">Opérateur</label><select id="operator" name="operator">{% for c, l in operators %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+<div><label for="name">Nom du compte</label><input id="name" name="name" required></div>
+<div><label for="phone">Numéro</label><input id="phone" name="phone" required placeholder="0990000001"></div></div>
+<p><button class="btn" type="submit">Ajouter</button></p></form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Paiements{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Paiements à valider</h1><p class="muted">Comparez la capture du SMS de l'opérateur (montant, destinataire, émetteur, date), puis saisissez le code de transaction lu sur cette capture ou reçu de votre côté. Il est comparé à celui déclaré par l'apprenant.</p></div></div>
+<div class="help"><svg><use href="#i-shield"/></svg><span>Trois références incorrectes verrouillent le paiement et alertent l'administrateur. Chaque tentative est journalisée.</span></div>
+{% for p in pending %}<div class="card"><div class="split"><div><b>{{ p.prenom }} {{ p.nom }}</b><br><span class="muted">{{ p.titre }}</span><br>
+<b>{{ p.amount|floatformat:2 }} {{ p.currency }}</b> · {{ p.operator }} → {{ p.payee_name }}<br><span class="muted fine">Preuve déposée le {{ p.updated_at|date:"d/m/Y H:i" }}</span>
+<dl class="sum"><div><dt>Émetteur déclaré</dt><dd>{{ p.payer_name|default:"—" }}</dd></div><div><dt>Numéro de l'émetteur</dt><dd>{{ p.payer_phone|default:"—" }}</dd></div><div><dt>Destinataire attendu</dt><dd>{{ p.payee_name }}</dd></div></dl>
+{% if p.receipt_storage_key %}<a href="{% url 'receipt_file' p.id %}" target="_blank" rel="noopener"><img class="proof" src="{% url 'receipt_file' p.id %}" alt="Capture du SMS de l'opérateur" loading="lazy"></a>{% endif %}</div>
+<div>{% if p.status == 'verrouille' %}<span class="badge rouge">Verrouillé</span>{% else %}<span class="badge kaki">{{ p.otp_attempts }}/3 essai(s) infructueux</span>{% endif %}</div></div>
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="payment_id" value="{{ p.id }}">
+{% if p.status != 'verrouille' %}<div><label for="ref-{{ p.id }}">Code de la transaction</label><input id="ref-{{ p.id }}" name="reference" type="password" maxlength="60" autocomplete="off" required></div>
+<div><br><button class="btn vert" name="action" value="validate" type="submit">Valider le paiement</button></div>{% endif %}
+<div><label for="r-{{ p.id }}">Motif de rejet</label><input id="r-{{ p.id }}" name="reason" maxlength="300"></div>
+<div><br><button class="btn rouge" name="action" value="reject" type="submit" formnovalidate>Rejeter</button></div></form></div>
+{% empty %}<div class="card empty"><p><b>Aucun paiement en attente.</b></p><p class="muted">Quand un apprenant déposera sa preuve de paiement, elle apparaîtra ici.</p></div>{% endfor %}
+<h2>Derniers traitements</h2>
+<div class="table-wrap"><table><thead><tr><th>Apprenant</th><th>Formation</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{% for p in recent %}<tr><td>{{ p.prenom }} {{ p.nom }}</td><td>{{ p.titre }}</td><td>{{ p.amount|floatformat:2 }} {{ p.currency }}</td><td><span class="badge {% if p.status == 'valide' %}vert{% elif p.status == 'refuse' %}rouge{% endif %}">{{ p.status }}</span></td></tr>{% empty %}<tr><td colspan="4" class="muted">Rien pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

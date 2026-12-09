@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Formations{% endblock %}{% block content %}
+<h1>Formations de mon district</h1>
+<div class="table-wrap"><table><thead><tr><th>Formation</th><th>Type</th><th>Dates</th><th>Heures</th><th>Prix</th><th>Statut</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'dp_formation' r.id %}">{{ r.titre }}</a></td><td>{{ r.type_label }}</td><td>{{ r.date_debut|date:"d/m/Y" }} → {{ r.date_fin|date:"d/m/Y" }}</td><td>{{ r.volume_horaire_total|floatformat:"-1" }}</td><td>{{ r.prix_usd|floatformat:2 }} USD</td>
+<td>{% if r.status == 'publiee' %}<span class="badge vert">Publiée</span>{% else %}<span class="badge kaki">{{ r.status }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucune formation.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Nouvelle formation</h2>
+<form method="post" class="card">{% csrf_token %}
+<label for="titre">Titre</label><input id="titre" name="titre" required maxlength="200">
+<label for="description">Description</label><textarea id="description" name="description" rows="3" maxlength="10000"></textarea>
+<div class="row">
+<div><label for="type">Type</label><select id="type" name="type">{% for c, l in types %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+<div><label for="niveau_cible">Niveau ciblé</label><select id="niveau_cible" name="niveau_cible">{% for c, l in cibles %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select></div>
+<div><label for="niveau_requis">Niveau d'inscription requis</label><select id="niveau_requis" name="niveau_requis">{% for n in niveaux %}<option value="{{ n.code }}">{{ n.libelle }}</option>{% endfor %}</select></div>
+<div><label for="date_debut">Début</label><input id="date_debut" name="date_debut" type="date" required></div>
+<div><label for="date_fin">Fin</label><input id="date_fin" name="date_fin" type="date" required></div>
+<div><label for="prix_usd">Prix (USD)</label><input id="prix_usd" name="prix_usd" inputmode="decimal" required></div>
+<div><label for="capacite">Places (facultatif)</label><input id="capacite" name="capacite" inputmode="numeric"></div></div>
+<p class="muted">Le prix en CDF est calculé automatiquement au taux fixé par le DPG. Le volume horaire est la somme des modules.</p>
+<p><button class="btn" type="submit">Créer le brouillon</button></p></form>
+{% endblock %}

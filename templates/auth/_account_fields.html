@@ -1,0 +1,8 @@
+<div class="row">
+<div><label for="nom">Nom</label><input id="nom" name="nom" value="{{ form.nom|default:'' }}" required maxlength="80"></div>
+<div><label for="postnom">Post-nom</label><input id="postnom" name="postnom" value="{{ form.postnom|default:'' }}" maxlength="80"></div>
+<div><label for="prenom">Prénom</label><input id="prenom" name="prenom" value="{{ form.prenom|default:'' }}" required maxlength="80"></div>
+<div><label for="totem">Totem</label><input id="totem" name="totem" value="{{ form.totem|default:'' }}" maxlength="80"></div>
+<div><label for="genre">Genre</label><select id="genre" name="genre"><option value="M">Masculin</option><option value="F">Féminin</option></select></div>
+</div>
+{% include "auth/_password_consents.html" %}

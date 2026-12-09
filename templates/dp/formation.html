@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% block title %}{{ f.titre }}{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>{{ f.titre }} {% if f.status == 'publiee' %}<span class="badge vert">Publiée</span>{% else %}<span class="badge kaki">Brouillon</span>{% endif %}</h1>
+<p class="muted">{{ f.date_debut|date:"d/m/Y" }} → {{ f.date_fin|date:"d/m/Y" }} · {{ f.volume_horaire_total|floatformat:"-1" }} h au total (calculé) · {{ f.prix_usd|floatformat:2 }} USD / {{ f.prix_cdf|floatformat:0 }} CDF · niveau requis : {{ f.niveau_requis.libelle }}</p></div><a class="btn ghost" href="{% url 'dp_formations' %}">Mes formations</a></div>
+
+<ol class="flow3">
+<li class="{% if n_modules %}done{% endif %}"><b>1. Modules</b><span>{{ n_modules }} créé(s)</span></li>
+<li class="{% if n_modules and n_valid == n_modules %}done{% endif %}"><b>2. Validation</b><span>{{ n_valid }} / {{ n_modules }} validé(s)</span></li>
+<li class="{% if f.has_syllabus %}done{% endif %}"><b>3. Syllabus</b><span>{% if f.has_syllabus %}généré{% else %}à générer{% endif %}</span></li>
+<li class="{% if f.has_fiche %}done{% endif %}"><b>4. Fiche technique</b><span>{% if f.has_fiche %}attachée{% else %}à joindre{% endif %}</span></li>
+<li class="{% if f.status == 'publiee' %}done{% endif %}"><b>5. Publication</b><span>{% if f.status == 'publiee' %}en ligne{% else %}en attente{% endif %}</span></li>
+</ol>
+
+<div class="sect"><h2>Modules</h2></div>
+{% for m in modules %}<div class="card mod {% if m.validated %}locked{% endif %}">
+<div class="split"><div><b>{{ m.ordre }}. {{ m.designation }}</b> {% if m.validated %}<span class="badge vert">Validé · verrouillé</span>{% else %}<span class="badge kaki">Brouillon</span>{% endif %}<br>
+{% if m.prep_status %}<a class="badge {% if m.prep_status == 'validee' %}vert{% elif m.prep_status == 'a_corriger' %}rouge{% else %}kaki{% endif %}" href="{% url 'dp_module_prep' m.id %}">Préparation du formateur : {% if m.prep_status == 'validee' %}validée{% elif m.prep_status == 'a_corriger' %}à corriger{% else %}à valider{% endif %}</a><br>{% endif %}
+<span class="muted">{{ m.date_module|date:"d/m/Y" }}{% if m.date_fin %} → {{ m.date_fin|date:"d/m/Y" }}{% endif %} · {{ m.volume_horaire|floatformat:"-1" }} h · {% if m.formateur_nom %}{{ m.formateur_nom }}{% else %}<span class="txt-rouge">aucun formateur</span>{% endif %} · {% if m.has_pdf %}support PDF joint{% else %}<span class="txt-rouge">support PDF manquant</span>{% endif %}</span></div>
+<form class="inline" method="post">{% csrf_token %}<input type="hidden" name="module_id" value="{{ m.id }}">
+{% if m.validated %}<button class="btn small ghost" name="action" value="reopen_module">Rouvrir</button>
+{% else %}<button class="btn small vert" name="action" value="validate_module"{% if m.missing %} title="Il manque : {{ m.missing|join:', ' }}"{% endif %}>Valider</button><button class="btn small rouge" name="action" value="delete_module">Supprimer</button>{% endif %}</form></div>
+{% if not m.validated %}{% if m.missing %}<p class="fine muted">Pour valider, il manque : {{ m.missing|join:", " }}.</p>{% endif %}
+<details><summary>Modifier ce module</summary>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="update_module"><input type="hidden" name="module_id" value="{{ m.id }}">
+<div class="row"><div><label>Titre</label><input name="designation" value="{{ m.designation }}" required minlength="3" maxlength="200"></div>
+<div><label>Date de début</label><input name="date_module" type="date" value="{{ m.date_module|date:'Y-m-d' }}" required></div>
+<div><label>Date de fin</label><input name="date_fin" type="date" value="{{ m.date_fin|date:'Y-m-d' }}"></div>
+<div><label>Volume (h, max 100)</label><input name="volume" inputmode="decimal" value="{{ m.volume_horaire|floatformat:'-2' }}" required></div>
+<div><label>Ordre</label><input name="ordre" type="number" min="1" max="999" value="{{ m.ordre }}"></div>
+<div><label>Formateur</label><select name="formateur"><option value="">— à assigner —</option>{% for t in trainers %}<option value="{{ t.id }}" {% if m.formateur_id == t.id %}selected{% endif %}>{{ t.prenom }} {{ t.nom }}{% if t.role == 'dp' %} (DP){% endif %}</option>{% endfor %}</select></div>
+<div><label>Support de cours (PDF, 5 Mo max)</label><input name="file" type="file" accept="application/pdf,.pdf"></div></div>
+<p><button class="btn small" type="submit">Enregistrer</button></p></form></details>{% endif %}
+</div>{% empty %}<div class="card empty"><p><b>Aucun module pour l'instant.</b></p><p class="muted">Ajoutez le premier module ci-dessous : titre, volume horaire, dates, formateur et support PDF.</p></div>{% endfor %}
+
+<h3>Ajouter un module</h3>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="action" value="add_module">
+<div class="row"><div><label for="designation">Titre du module</label><input id="designation" name="designation" required minlength="3" maxlength="200"></div>
+<div><label for="date_module">Date de début</label><input id="date_module" name="date_module" type="date" required></div>
+<div><label for="date_fin">Date de fin</label><input id="date_fin" name="date_fin" type="date"></div>
+<div><label for="volume">Volume horaire (h, max 100)</label><input id="volume" name="volume" inputmode="decimal" required></div>
+<div><label for="formateur">Formateur</label><select id="formateur" name="formateur"><option value="">— à assigner plus tard —</option>{% for t in trainers %}<option value="{{ t.id }}">{{ t.prenom }} {{ t.nom }}{% if t.role == 'dp' %} (DP){% endif %}</option>{% endfor %}</select></div>
+<div><label for="mfile">Support de cours (PDF, 5 Mo max)</label><input id="mfile" name="file" type="file" accept="application/pdf,.pdf"></div></div>
+<p class="fine muted">Le formateur et le PDF peuvent être ajoutés après coup, mais sont obligatoires avant la validation du module.</p>
+<div class="actions"><span></span><button class="btn" type="submit">Ajouter le module</button></div></form>
+
+<div class="sect"><h2>Syllabus et fiche technique</h2></div>
+<div class="grid2">
+<div class="card"><h3>Syllabus unifié {% if f.has_syllabus %}<span class="badge vert">généré</span>{% endif %}</h3>
+<p class="muted">Page de garde (formation, niveau, district, DP, volume horaire) suivie des supports de tous les modules, dans l'ordre. Généré côté serveur.</p>
+<form method="post">{% csrf_token %}<button class="btn" name="action" value="generate_syllabus"{% if not can_generate %} disabled{% endif %}>{% if f.has_syllabus %}Régénérer le syllabus{% else %}Générer le syllabus{% endif %}</button></form>
+{% if not can_generate %}<p class="fine muted">Disponible quand tous les modules sont validés.</p>{% endif %}
+{% if f.has_syllabus %}<p><a href="{% url 'formation_file' f.id 'syllabus' %}">Télécharger le syllabus</a></p>{% endif %}</div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="action" value="upload_fiche"><h3>Fiche technique (PDF) {% if f.has_fiche %}<span class="badge vert">attachée</span>{% endif %}</h3>
+<p class="muted">Objectifs pédagogiques, public cible, prérequis, modalités d'évaluation.</p><input name="file" type="file" accept="application/pdf,.pdf" required><p><button class="btn" type="submit">{% if f.has_fiche %}Remplacer{% else %}Joindre{% endif %}</button></p>
+{% if f.has_fiche %}<p><a href="{% url 'formation_file' f.id 'fiche' %}">Télécharger la fiche</a></p>{% endif %}</form></div>
+
+<div class="sect"><h2>Publication</h2></div>
+{% if f.status == 'publiee' %}<div class="card next"><b>Formation publiée</b><p class="muted">Visible des apprenants du district dont le niveau est suffisant. Elle n'est plus modifiable.</p></div>
+{% elif problems %}<div class="alert"><strong>Publication impossible pour l'instant :</strong><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div><button class="btn" disabled>Publier la formation</button>
+{% else %}<div class="card next"><b>Toutes les conditions sont remplies.</b><form method="post">{% csrf_token %}<p><button class="btn vert" name="action" value="publish">Publier la formation</button></p></form></div>{% endif %}
+{% endblock %}

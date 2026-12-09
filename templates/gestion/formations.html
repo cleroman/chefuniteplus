@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Formations{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Formations</h1><p class="muted">Toutes les formations de la plateforme. Dépublier arrête les nouvelles inscriptions ; les inscrits qui ont payé gardent leur badge et leur place.</p></div></div>
+<p class="filters"><a class="btn small{% if not statut %} on{% endif %}" href="{% url 'g_formations' %}">Toutes</a>
+<a class="btn small ghost" href="?statut=publiee">Publiées</a> <a class="btn small ghost" href="?statut=brouillon">Brouillons</a> <a class="btn small ghost" href="?statut=archivee">Archivées</a></p>
+<div class="table-wrap"><table><thead><tr><th>Formation</th><th>District</th><th>Directeur</th><th>Statut</th><th>Inscrits payés</th><th></th></tr></thead><tbody>
+{% for f in rows %}<tr><td><b>{{ f.titre }}</b><br><span class="muted small">{{ f.date_debut|date:"d/m/Y" }}{% if f.date_fin %} au {{ f.date_fin|date:"d/m/Y" }}{% endif %}</span></td>
+<td>{{ f.district.nom }}</td><td>{{ f.created_by.prenom }} {{ f.created_by.nom }}</td>
+<td>{% if f.status == 'publiee' %}<span class="badge vert">Publiée</span>{% elif f.status == 'archivee' %}<span class="badge">Archivée</span>{% else %}<span class="badge kaki">Brouillon</span>{% endif %}</td>
+<td>{{ f.inscrits }}</td>
+<td>{% if f.status == 'publiee' %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="formation_id" value="{{ f.id }}">
+<input name="reason" required minlength="10" maxlength="300" placeholder="Motif (obligatoire)" aria-label="Motif de dépublication">
+<button class="btn small danger" type="submit" data-confirm="Dépublier cette formation ? Les nouvelles inscriptions seront bloquées.">Dépublier</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucune formation.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

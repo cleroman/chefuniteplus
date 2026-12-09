@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Mon badge{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Mon badge</h1><p class="muted">Votre carte de membre avec votre niveau.</p></div><a class="btn" href="{% url 'trainer_badge' %}">Télécharger en PDF</a></div>
+<div class="card narrow center"><h2>{{ u.prenom }} {{ u.nom }}</h2>{% if u.totem %}<p class="muted">« {{ u.totem }} »</p>{% endif %}
+<p><span class="badge">{{ role_label }}</span> <span class="badge vert">Niveau : {{ niveau }}</span></p>
+{% if district %}<p class="muted">{{ district }}</p>{% endif %}
+<div class="qr">{{ qr|safe }}</div><p class="fine muted">{{ number }}</p></div>
+<div class="help"><svg><use href="#i-shield"/></svg><span>Ce QR personnel prouve votre identité et votre niveau. Il n'ouvre l'accès à aucune formation : pour un pointage, seul le badge de la formation payée est accepté (un QR par formation, depuis « Mes inscriptions »).</span></div>
+{% endblock %}

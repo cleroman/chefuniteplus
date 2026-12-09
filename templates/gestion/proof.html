@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ f.titre }}{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>{{ f.titre }}</h1><p class="muted">{{ f.district.nom }} · {{ f.date_debut|date:"d/m/Y" }} → {{ f.date_fin|date:"d/m/Y" }} · {{ payes }} scout(s) payé(s)</p></div>
+<span><a class="btn ghost" href="{% url 'g_proofs' %}">Retour</a> <a class="btn" href="{% url 'g_proof_csv' f.id %}">Exporter les présences</a></span></div>
+{% for x in modules %}<div class="card"><h3>{{ x.mod.designation }}</h3>
+<p class="muted">{{ x.mod.date_module|date:"d/m/Y" }} · {{ x.mod.volume_horaire }} h · formateur : {{ x.formateur }} · <b>{{ x.n }}</b> présent(s) sur {{ payes }}</p>
+<div class="bar-chart v w{{ x.pct }}"></div>
+{% if x.people %}<div class="table-wrap"><table><thead><tr><th>Scout</th><th>Pointé le</th><th>Pointé par</th></tr></thead><tbody>{% for a in x.people %}<tr><td>{{ a.name }}</td><td>{{ a.at|date:"d/m/Y H:i" }}</td><td>{{ a.by }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Aucune présence pointée pour ce module.</p>{% endif %}</div>
+{% empty %}<div class="card"><p class="muted">Cette formation n'a pas encore de module.</p></div>{% endfor %}
+{% endblock %}

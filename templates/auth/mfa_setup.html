@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Activer la 2FA{% endblock %}{% block content %}
+<div class="narrow card"><h1>Activer la double authentification</h1>
+<p>1. Scannez ce QR code avec Google Authenticator, Authy ou une application équivalente.</p>
+<div class="qr">{{ qr|safe }}</div>
+<p class="muted">Saisie manuelle : <code class="secret">{{ secret }}</code></p>
+<p>2. Saisissez le code à 6 chiffres affiché pour confirmer.</p>
+<form method="post">{% csrf_token %}
+<label for="code">Code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+<p><button class="btn vert" type="submit">Confirmer et activer</button></p></form></div>
+{% endblock %}

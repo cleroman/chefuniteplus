@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Formations{% endblock %}{% block content %}
+<h1>Formations</h1>
+<div class="table-wrap"><table><thead><tr><th>Formation</th><th>Type</th><th>Dates</th><th>Durée</th><th>Prix</th><th></th></tr></thead><tbody>
+{% for f in formations %}<tr><td><a href="{% url 'formation_detail' f.id %}">{{ f.titre }}</a>{% if f.status != 'publiee' %} <span class="badge kaki">{{ f.status }}</span>{% endif %}<br><span class="muted">{{ f.district.nom }}</span></td>
+<td>{{ f.type_label }}</td><td>{{ f.date_debut|date:"d/m/Y" }} → {{ f.date_fin|date:"d/m/Y" }}</td><td>{{ f.volume_horaire_total|floatformat:"-1" }} h</td>
+<td>{{ f.prix_usd|floatformat:2 }} USD<br><span class="muted">{{ f.prix_cdf|floatformat:0 }} CDF</span></td>
+<td>{% if f.inscription == 'payee' %}<span class="badge vert">Inscrit</span>{% elif f.inscription %}<span class="badge kaki">À régler</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucune formation disponible pour vous pour le moment.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Promotions et niveaux{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Promotions et niveaux</h1><p class="muted">Seules les personnes qui ont soumis leurs preuves de formation apparaissent ici. Chaque promotion génère un code à 6 chiffres que la personne reçoit dans son espace : son nouveau statut ne s'applique qu'une fois ce code saisi.</p></div></div>
+<form method="get" class="inline"><input name="q" value="{{ q }}" placeholder="Nom, totem ou e-mail" aria-label="Rechercher"><button class="btn small" type="submit">Rechercher</button></form>
+{% for r in rows %}<div class="card"><div class="split"><div><b>{{ r.u.prenom }} {{ r.u.nom }}</b> <span class="badge">{{ r.u.get_role_display }}</span> <span class="badge kaki">Niveau : {{ r.u.niveau.libelle|default:"RAS" }}</span><br>
+<span class="muted fine">{{ r.u.email }}{% if r.u.district %} · {{ r.u.district.nom }}{% endif %} · {{ r.u.n_preuves }} preuve(s) soumise(s){% if r.proof %} · <a href="{% url 'justificatif_file' r.proof.id %}" target="_blank" rel="noopener">voir une preuve</a>{% endif %}</span></div>
+{% if r.pending %}<div><span class="badge kaki">Code émis, en attente de saisie</span>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="promo_id" value="{{ r.pending.id }}"><button class="btn small ghost" name="action" value="cancel">Annuler</button></form></div>{% endif %}</div>
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="user_id" value="{{ r.u.id }}">
+<div><label for="n-{{ r.u.id }}">Nouveau niveau</label><select id="n-{{ r.u.id }}" name="niveau">{% for n in niveaux %}<option value="{{ n.code }}" {% if n.code == r.u.niveau_id %}disabled{% endif %}>{{ n.libelle }}</option>{% endfor %}</select></div>
+<div><br><button class="btn" name="action" value="niveau" type="submit">Changer le niveau</button></div>
+{% if r.can_promote %}<div><br><button class="btn vert" name="action" value="promote_dp" type="submit">Promouvoir directeur pédagogique</button></div>{% endif %}
+{% if r.can_demote %}<div><label for="d-{{ r.u.id }}">Motif</label><input id="d-{{ r.u.id }}" name="reason" maxlength="200"></div><div><br><button class="btn rouge" name="action" value="demote" type="submit">Ramener au rôle de formateur</button></div>{% endif %}</form></div>
+{% empty %}<div class="card empty"><p><b>Aucune personne à traiter.</b></p><p class="muted">Les inscrits apparaissent ici dès qu'ils ont soumis une preuve de formation.</p></div>{% endfor %}
+{% if history %}<h2>Dernières promotions</h2><div class="table-wrap"><table><thead><tr><th>Personne</th><th>Promotion</th><th>Statut</th><th>Date</th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.user.prenom }} {{ h.user.nom }}</td><td>{% if h.kind == 'role' %}Directeur pédagogique{% else %}{{ h.target_niveau.libelle }}{% endif %}</td><td><span class="badge {% if h.status == 'acceptee' %}vert{% else %}kaki{% endif %}">{{ h.status }}</span></td><td>{{ h.created_at|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Préparation du module{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>{{ mod.designation }}</h1><p class="muted">{{ mod.formation.titre }} · formateur : {{ trainer }} · déposée le {{ mod.prep_submitted_at|date:"d/m/Y H:i" }}</p></div>
+<a class="btn" href="{% url 'module_prep_file' mod.id %}">Télécharger le fichier Word</a></div>
+<p><span class="badge {% if mod.prep_status == 'validee' %}vert{% elif mod.prep_status == 'a_corriger' %}rouge{% else %}kaki{% endif %}">{{ status_label }}</span> <span class="muted fine">{{ mod.prep_name }}</span></p>
+{% if mod.prep_note %}<div class="alert">Dernière remarque : {{ mod.prep_note }}</div>{% endif %}
+<div class="card"><h2>Aperçu du contenu</h2>
+{% for line in preview %}<p>{{ line }}</p>{% empty %}<p class="muted">Aucun aperçu texte disponible : téléchargez le fichier pour le lire dans Word (tableaux et images non affichés ici).</p>{% endfor %}</div>
+{% if mod.prep_status == 'soumise' %}<form method="post" class="card">{% csrf_token %}<h2>Votre décision</h2>
+<label for="note">Remarques pour le formateur (obligatoires si corrections)</label><textarea id="note" name="note" rows="3" maxlength="500"></textarea>
+<div class="actions"><span></span><span><button class="btn rouge" name="decision" value="corriger" type="submit">Demander des corrections</button> <button class="btn vert" name="decision" value="valider" type="submit">Valider la préparation</button></span></div></form>{% endif %}
+<p><a href="{% url 'dp_preps' %}">← Retour aux préparations</a></p>
+{% endblock %}

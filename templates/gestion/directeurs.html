@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Directeurs{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Directeurs pédagogiques</h1><p class="muted">Validez les comptes des directeurs avant qu'ils ne puissent se connecter.</p></div><a class="btn" href="{% url 'supervision' %}">Inviter un DP</a></div>
+{% if sans_dp %}<div class="alert">{{ sans_dp }} district(s) n'ont pas encore de directeur provincial. Invitez-en un depuis « Districts et rapports ».</div>{% endif %}
+<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Rôle</th><th>District</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead><tbody>
+{% for p in people %}<tr><td><b>{{ p.name }}</b><br><span class="muted">{{ p.u.email }}</span></td><td>{% if p.u.role == 'dpg' %}DPG{% else %}DP{% endif %}</td><td>{{ p.u.district.nom|default:"—" }}</td>
+<td><span class="badge {% if p.u.status == 'actif' %}vert{% elif p.suspended %}rouge{% else %}kaki{% endif %}">{{ p.status }}</span></td>
+<td>{{ p.u.last_login_at|date:"d/m/Y H:i"|default:"jamais" }}</td>
+<td>{% if p.can_edit %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="user_id" value="{{ p.u.id }}">
+{% if p.u.status != 'actif' %}<button class="btn small vert" name="action" value="valider">Valider</button>{% endif %}
+{% if p.u.status != 'suspendu' %}<button class="btn small rouge" name="action" value="suspendre">Suspendre</button>{% endif %}</form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucun directeur pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Invitations en attente</h2>
+<div class="table-wrap"><table><thead><tr><th>E-mail</th><th>Type</th><th>District</th><th>Expire le</th><th></th></tr></thead><tbody>
+{% for i in invites %}<tr><td>{% if i.channel == 'whatsapp' %}WhatsApp {{ i.phone }}{% else %}{{ i.email }}{% endif %}</td><td>{{ i.kind }}</td><td>{{ i.district.nom }}</td><td>{{ i.expires_at|date:"d/m/Y" }}</td><td><form method="post" class="inline">{% csrf_token %}<input type="hidden" name="inv_id" value="{{ i.id }}"><button class="btn small ghost" name="action" value="revoquer">Annuler</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Aucune invitation en attente.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

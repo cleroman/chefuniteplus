@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load static %}{% block title %}Pointage{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Pointage — {{ module.designation }}</h1>
+<p class="muted">{{ module.titre }} · {{ module.date_module|date:"d/m/Y" }}. Seuls les inscrits ayant payé cette formation sont acceptés.</p></div>
+<div class="scan-count"><b id="scan-count">{{ present|length }}</b><span>présents</span></div></div>
+<div class="scan-grid">
+<div class="card" id="scan-box" data-url="{% url 'scan_image' module.id %}">
+<h2>Scanner un badge</h2>
+<div class="scan-view"><video id="cam-video" hidden playsinline muted></video><div class="scan-frame" id="scan-frame" hidden></div></div>
+<div id="scan-result" class="scan-result" role="status" aria-live="polite" hidden></div>
+<p class="scan-actions"><button class="btn vert" id="cam-start" type="button">Ouvrir la caméra</button>
+<button class="btn ghost" id="cam-stop" type="button" hidden>Arrêter</button>
+<label class="btn ghost filebtn" for="scan-photo">Photographier un badge</label>
+<input id="scan-photo" type="file" accept="image/*" capture="environment" hidden></p>
+<p class="muted small" id="cam-hint">La caméra demande votre autorisation. Elle ne fonctionne qu'en connexion sécurisée (https).</p>
+</div>
+<div class="card"><h2>Saisie manuelle</h2>
+<form id="scan-form" method="post">{% csrf_token %}<input type="hidden" name="event" value="{{ event }}">
+<label for="token">Lecteur de QR ou code du badge</label><input id="token" name="token" autocomplete="off" required>
+<p><button class="btn" type="submit">Pointer</button></p></form>
+<p class="muted small">Un lecteur de QR USB écrit le code dans ce champ puis valide tout seul.</p></div>
+</div>
+<h2>Présents</h2>
+<div class="table-wrap"><table><tbody id="present-list">{% for p in present %}<tr><td>{{ p.nom }} {{ p.postnom|default:"" }} {{ p.prenom }}</td><td>{{ p.scanned_at|date:"H:i" }}</td></tr>{% empty %}<tr id="present-empty"><td class="muted">Personne n'a encore été pointé.</td></tr>{% endfor %}</tbody></table></div>
+<p><a class="btn" href="{% url 'module_roster' module.id %}">Tous les apprenants de la séance</a> <a class="btn ghost" href="{% url 'roster_csv' module.id %}">Télécharger la liste (CSV)</a></p>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/scan.js' %}" defer></script>{% endblock %}

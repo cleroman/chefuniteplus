@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Preuves de formation{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Preuves de formation</h1><p class="muted">Présences pointées par QR, formation par formation, et justificatifs déposés par les scouts.</p></div></div>
+<form method="get" class="card filters"><div><label for="district">District</label><select id="district" name="district"><option value="">Tous</option>{% for d in districts %}<option value="{{ d.id }}" {% if district == d.id|stringformat:"s" %}selected{% endif %}>{{ d.nom }}</option>{% endfor %}</select></div><div class="fa"><button class="btn" type="submit">Filtrer</button></div></form>
+<div class="table-wrap"><table><thead><tr><th>Formation</th><th>District</th><th>Dates</th><th>Modules</th><th>Payés</th><th>Présences</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.f.titre }}</b></td><td>{{ r.f.district.nom }}</td><td>{{ r.f.date_debut|date:"d/m/Y" }} → {{ r.f.date_fin|date:"d/m/Y" }}</td><td>{{ r.modules }}</td><td>{{ r.payes }}</td>
+<td>{{ r.presences }}<div class="bar-chart v w{{ r.pct }}"></div></td><td><a class="btn small" href="{% url 'g_proof' r.f.id %}">Détails</a></td></tr>
+{% empty %}<tr><td colspan="7" class="muted">Aucune formation.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Derniers justificatifs déposés</h2>
+<div class="table-wrap"><table><thead><tr><th>Scout</th><th>District</th><th>Type</th><th>N°</th><th>Déposé le</th><th></th></tr></thead><tbody>
+{% for j in justifs %}<tr><td>{{ j.who }}</td><td>{{ j.district|default:"—" }}</td><td>{{ j.kind }}</td><td>{{ j.ref|default:"—" }}</td><td>{{ j.date|date:"d/m/Y" }}</td><td><a class="btn small ghost" href="{% url 'justificatif_file' j.id %}" target="_blank" rel="noopener">Ouvrir</a></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucun justificatif.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

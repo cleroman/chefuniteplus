@@ -1,0 +1,10 @@
+{% extends "auth/base_auth.html" %}{% block title %}Connexion{% endblock %}
+{% block aside %}<h2>Un seul compte, cinq espaces</h2><p>Après votre connexion, vous arrivez directement dans l'espace qui correspond à votre rôle.</p>{% include "auth/_roles.html" %}{% endblock %}
+{% block form %}<h1>Connexion</h1>
+<p class="muted">Entrez votre e-mail (ou identifiant) et votre mot de passe.</p>
+<form method="post" autocomplete="on">{% csrf_token %}
+<label for="email">E-mail ou identifiant</label><input id="email" name="email" type="text" value="{{ email|default:'' }}" required autocomplete="username" autofocus>
+<label for="password">Mot de passe <a class="fine" href="{% url 'forgot_password' %}">Mot de passe oublié ?</a></label><input id="password" name="password" type="password" required autocomplete="current-password">
+<div class="actions"><span class="fine">Pas encore de compte ? <a href="{% url 'register' %}">Inscrivez-vous</a></span><button class="btn" type="submit">Se connecter</button></div></form>
+<div class="help"><svg><use href="#i-shield"/></svg><span>Après 5 erreurs, la connexion est bloquée 15 minutes. Chefuniteplus ne vous demandera jamais votre code PIN mobile money.</span></div>
+{% endblock %}

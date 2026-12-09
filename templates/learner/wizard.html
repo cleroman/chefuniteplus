@@ -1,0 +1,104 @@
+{% extends "base.html" %}{% block title %}Inscription{% endblock %}{% block content %}
+<div class="wiz">
+<aside class="wiz-side">
+<p class="fine wiz-hint">Étape {{ step }} sur 7</p>
+<div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="{{ step }}"><i class="w{% widthratio step 7 100 %}"></i></div>
+<ol class="rail" aria-label="Étapes de l'inscription">{% for s in steps %}<li class="{% if s.current %}current{% elif s.done %}done{% endif %}{% if s.skipped %} skipped{% endif %}"><span class="n">{% if s.done and not s.current %}&#10003;{% else %}{{ s.n }}{% endif %}</span>{% if s.open and not s.current %}<a href="?etape={{ s.n }}">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}</li>{% endfor %}</ol>
+<div class="preview" aria-label="Aperçu de votre profil">
+<div class="hd"><span>Chefuniteplus</span><span>Apprenant</span></div>
+<div class="bd"><div class="ph">{% if u.photo_storage_key %}<img src="{% url 'photo_file' u.id %}" alt="">{% else %}{{ u.prenom|default:u.email|slice:":1"|upper }}{% endif %}</div>
+<div><b>{% if u.prenom or u.nom %}{{ u.prenom }} {{ u.nom }}{% else %}Votre nom{% endif %}</b><small>{% if u.totem %}« {{ u.totem }} »{% else %}{{ u.email }}{% endif %}</small><small>{% if district_label %}{{ district_label }}{% else %}District à choisir{% endif %}</small></div></div>
+<div class="ft"><span class="badge {% if u.niveau_demande_id %}vert{% endif %}">{% if u.niveau_demande_id %}Niveau {{ u.niveau_demande_id }}{% else %}Niveau à choisir{% endif %}</span><span class="badge">{% if u.photo_storage_key %}Photo ajoutée{% else %}Sans photo{% endif %}</span></div>
+</div>
+</aside>
+<section class="wiz-main">
+<p class="fine wiz-lead">Votre progression est enregistrée : vous pouvez vous déconnecter et reprendre plus tard.</p>
+{% if step == 2 %}
+<h1>Votre district et votre groupe</h1>
+<form method="post">{% csrf_token %}<input type="hidden" name="etape" value="2">
+<label for="district">District</label>
+<select id="district" name="district" required data-reload="1"><option value="">Choisir votre district</option>{% for d in districts %}<option value="{{ d.id }}" {% if u.district_id == d.id %}selected{% endif %}>{% if d.province_id != u.province_id %}{{ d.province.nom }} — {% endif %}{{ d.nom }}</option>{% endfor %}</select>
+{% if u.district_id %}<label for="groupe">Groupe</label><select id="groupe" name="groupe"><option value="">Mon groupe n'est pas listé</option>{% for g in groupes %}<option value="{{ g.id }}" {% if u.groupe_id == g.id %}selected{% endif %}>{{ g.nom }}</option>{% endfor %}</select>
+{% else %}<p class="fine">Enregistrez d'abord votre district : la liste des groupes correspondants apparaîtra ensuite.</p>{% endif %}
+<div class="actions"><span></span><button class="btn" type="submit">{% if u.district_id %}Continuer{% else %}Enregistrer le district{% endif %}</button></div></form>
+{% if u.district_id and not u.groupe_id %}<p class="fine">Vous pouvez aussi continuer sans groupe : un responsable vous y rattachera.</p>{% endif %}
+<details class="card"><summary><b>Mon district n'existe pas</b></summary>
+<form method="post">{% csrf_token %}<input type="hidden" name="etape" value="2"><input type="hidden" name="action" value="suggest">
+<label for="suggestion">Nom du district à suggérer</label><input id="suggestion" name="suggestion" maxlength="120" required>
+<p class="fine">Le DPG est notifié. Vous pouvez poursuivre votre inscription ; elle sera traitée dès sa décision.</p>
+<button class="btn ghost" type="submit">Suggérer ce district</button></form></details>
+{% if suggestion %}<p class="fine">Suggestion en cours : <b>{{ suggestion.nom }}</b> (en attente du DPG).</p>{% endif %}
+
+{% elif step == 3 %}
+<h1>Parcours professionnel et scout</h1>
+{% if u.district_en_attente %}<p class="fine">District en attente de décision du DPG.</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="etape" value="3">
+<div class="row">
+<div><label for="profession">Profession</label><input id="profession" name="profession" value="{{ u.profession }}" required maxlength="100"></div>
+<div><label for="etudes">Études faites</label><input id="etudes" name="etudes" value="{{ u.etudes }}" required maxlength="100"></div>
+<div><label for="niveau_pro">Niveau atteint en professionnalisation</label><input id="niveau_pro" name="niveau_pro" value="{{ u.niveau_pro }}" required maxlength="100"></div>
+<div><label for="niveau_scout">Niveau scout atteint</label><select id="niveau_scout" name="niveau_scout" required><option value="">Choisir</option><option value="meute" {% if u.niveau_scout == 'meute' %}selected{% endif %}>Meute</option><option value="troupe" {% if u.niveau_scout == 'troupe' %}selected{% endif %}>Troupe</option><option value="clan" {% if u.niveau_scout == 'clan' %}selected{% endif %}>Clan</option></select></div>
+</div>
+<p><b>Niveau de formation scout</b></p>
+<div class="optgrid">{% for n in niveaux %}<label class="opt"><input type="radio" name="niveau" value="{{ n.code }}" required {% if u.niveau_demande_id == n.code %}checked{% endif %}><div><b>{{ n.libelle }}</b><span>{% if n.justificatifs_requis %}Justificatif et vérification par votre DP (sous 48 h){% else %}Validation directe, accès immédiat{% endif %}</span></div></label>{% endfor %}</div>
+<p class="fine">Ce choix détermine les formations que vous verrez : celles de votre niveau ou d'un niveau inférieur.</p>
+<div class="actions"><a class="btn ghost" href="?etape=2">Retour</a><button class="btn" type="submit">Continuer</button></div></form>
+
+{% elif step == 4 %}
+<h1>Santé et contacts d'urgence</h1>
+<form method="post">{% csrf_token %}<input type="hidden" name="etape" value="4">
+<label for="sante">Antécédents médicaux déclarés (une maladie par ligne, laissez vide si aucun)</label><textarea id="sante" name="sante" rows="4" maxlength="1500">{{ sante_text }}</textarea>
+<p class="fine">Visible uniquement par vous, le DP de votre district (urgence en formation) et l'administration générale.</p>
+<h2>Contact d'urgence 1</h2>
+<div class="row"><div><label for="u1_nom">Nom</label><input id="u1_nom" name="u1_nom" value="{{ urg1.nom }}" required maxlength="80"></div>
+<div><label for="u1_lien">Adresse ou lien de parenté</label><input id="u1_lien" name="u1_lien" value="{{ urg1.lien }}" maxlength="80"></div>
+<div><label for="u1_phone">Téléphone (+243)</label><input id="u1_phone" name="u1_phone" value="{{ urg1.phone }}" required inputmode="tel" placeholder="990000001"></div></div>
+<h2>Contact d'urgence 2 (facultatif)</h2>
+<div class="row"><div><label for="u2_nom">Nom</label><input id="u2_nom" name="u2_nom" value="{{ urg2.nom }}" maxlength="80"></div>
+<div><label for="u2_lien">Adresse ou lien de parenté</label><input id="u2_lien" name="u2_lien" value="{{ urg2.lien }}" maxlength="80"></div>
+<div><label for="u2_phone">Téléphone (+243)</label><input id="u2_phone" name="u2_phone" value="{{ urg2.phone }}" inputmode="tel" placeholder="990000001"></div></div>
+<div class="actions"><a class="btn ghost" href="?etape=3">Retour</a><button class="btn" type="submit">Continuer</button></div></form>
+
+{% elif step == 5 %}
+<h1>Justificatif et photo de profil</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="etape" value="5">
+<h2>Pièce justificative de formation scout{% if not needs_proofs %} (facultative pour le niveau RAS){% endif %}</h2>
+<label for="numero">Numéro de scout / de brevet</label><input id="numero" name="numero" maxlength="60">
+<label for="kind">Type de document</label><select id="kind" name="kind"><option value="brevet">Brevet</option><option value="autre">Autre pièce</option></select>
+<label for="files">Brevets et pièces (PDF 5 Mo max, JPEG/PNG 3 Mo max)</label><input id="files" name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png">
+{% if justifs %}<p class="fine">Déjà déposés : {{ justifs|length }} document(s) — vous pouvez continuer ou en ajouter.</p>{% endif %}
+<h2>Photo de profil</h2>
+{% if u.photo_storage_key %}<p><img class="avatar" src="{% url 'photo_file' u.id %}" alt="Votre photo actuelle"></p>{% endif %}
+<label for="photo">Photo (JPEG ou PNG, 3 Mo max)</label><input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png">
+<label for="photo_cam">Ou prenez-la avec la caméra</label><input id="photo_cam" name="photo_cam" type="file" accept="image/*" capture="user">
+<p class="fine">Cadrage « tête et épaules », visage dégagé, fond uni si possible. Elle figurera sur votre badge.</p>
+<div class="actions"><a class="btn ghost" href="?etape=4">Retour</a><button class="btn" type="submit">Continuer</button></div></form>
+
+{% elif step == 6 %}
+<h1>Conditions légales</h1>
+<p class="fine">Lisez chaque document, puis cochez la case correspondante. Aucune case n'est cochée d'avance : votre accord doit être libre et explicite. Il est enregistré avec la date, la version du document et votre adresse IP.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="etape" value="6">
+{% for l in legal %}<div class="card"><h2>{{ l.d.title|default:l.d.kind }} <span class="fine">v{{ l.d.version }}</span></h2>
+{% if l.d.body %}<div class="legal-body">{{ l.d.body|linebreaks }}</div>{% endif %}{% if l.d.url %}<p><a href="{{ l.d.url }}" target="_blank" rel="noopener">Ouvrir le document</a></p>{% endif %}
+<label class="check"><input type="checkbox" name="accept" value="{{ l.d.id }}" required><span>J'ai lu et j'accepte : {{ l.d.title|default:l.d.kind }}.</span></label></div>
+{% empty %}<div class="alert">Les documents légaux ne sont pas encore publiés. Revenez plus tard.</div>{% endfor %}
+<div class="actions"><a class="btn ghost" href="?etape=5">Retour</a><button class="btn" type="submit">Continuer</button></div></form>
+
+{% else %}
+<h1>Récapitulatif et finalisation</h1>
+<dl class="sum">
+<div><dt>Nom complet</dt><dd>{{ u.prenom }} {{ u.postnom }} {{ u.nom }}{% if u.totem %} « {{ u.totem }} »{% endif %}</dd></div>
+<div><dt>E-mail / identifiant</dt><dd>{{ u.email }} · {{ u.login }}</dd></div>
+<div><dt>Téléphone</dt><dd>{{ u.phone }}</dd></div>
+<div><dt>District</dt><dd>{% if district_label %}{{ district_label }}{% else %}En attente de décision du DPG{% endif %}</dd></div>
+<div><dt>Niveau de formation</dt><dd>{{ u.niveau_demande_id }}</dd></div>
+<div><dt>Contacts d'urgence</dt><dd>{{ u.urgences|length }}</dd></div>
+{% if needs_proofs %}<div><dt>Justificatifs</dt><dd>{{ justifs|length }} document(s)</dd></div>{% endif %}
+</dl>
+<form method="post">{% csrf_token %}<input type="hidden" name="etape" value="7">
+<p class="fine">{% if not district_label %}Votre district est en cours d'examen : votre dossier sera traité dès la décision du DPG.{% elif needs_proofs %}En attente de confirmation de votre compte professionnel. Donnez-nous 48 heures : votre DP vérifie votre justificatif, puis vous recevez un <strong>code à 6 chiffres par e-mail</strong>.{% else %}Niveau RAS : votre compte sera activé immédiatement.{% endif %}</p>
+<div class="actions"><a class="btn ghost" href="?etape=6">Retour</a><button class="btn vert" type="submit">Terminer</button></div></form>
+{% endif %}
+</section>
+</div>
+{% endblock %}

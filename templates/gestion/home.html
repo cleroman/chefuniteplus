@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Tableau de bord{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Tableau de bord</h1><p class="muted">Vue d'ensemble de {{ site_cfg.site_name }}</p></div></div>
+{% if directeurs_attente or districts_sans_dp or rapports_attente or suppressions %}<div class="todo">
+{% if directeurs_attente %}<a href="{% url 'g_directeurs' %}"><b>{{ directeurs_attente }}</b> directeur(s) à valider</a>{% endif %}
+{% if districts_suggeres %}<a href="{% url 'g_districts' %}"><b>{{ districts_suggeres }}</b> district(s) suggéré(s)</a>{% endif %}
+{% if suppressions %}<a href="{% url 'g_deletions' %}"><b>{{ suppressions }}</b> demande(s) de suppression</a>{% endif %}
+{% if districts_sans_dp %}<a href="{% url 'g_directeurs' %}"><b>{{ districts_sans_dp }}</b> district(s) sans DP</a>{% endif %}
+{% if rapports_attente %}<a href="{% url 'supervision' %}"><b>{{ rapports_attente }}</b> rapport(s) à relire</a>{% endif %}
+</div>{% endif %}
+<div class="grid">
+<div class="card stat-card"><div class="ic"><svg class="i"><use href="#i-wallet"/></svg></div><div><div class="stat">{{ usd|floatformat:2 }} $</div><p>encaissés en USD · {{ cdf|floatformat:0 }} CDF<br>{{ paiements_valides }} paiement(s) validé(s)</p><p><a class="btn small" href="{% url 'g_payments' %}">Suivre les paiements</a></p></div></div>
+<div class="card stat-card"><div class="ic"><svg class="i"><use href="#i-user"/></svg></div><div><div class="stat">{{ apprenants }}</div><p>scouts inscrits · {{ apprenants_actifs }} actifs<br>{{ demandes }} demande(s) de niveau</p><p><a class="btn small" href="{% url 'g_scouts' %}">Voir les niveaux</a></p></div></div>
+<div class="card stat-card"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><div><div class="stat">{{ dps }}</div><p>directeur(s) provincial(aux)<br>{{ dpgs }} DPG · {{ formateurs }} formateur(s)</p><p><a class="btn small" href="{% url 'g_directeurs' %}">Gérer les directeurs</a></p></div></div>
+<div class="card stat-card"><div class="ic"><svg class="i"><use href="#i-scan"/></svg></div><div><div class="stat">{{ presences }}</div><p>présences pointées<br>{{ formations }} formation(s) publiée(s)</p><p><a class="btn small" href="{% url 'g_proofs' %}">Voir les preuves</a></p></div></div>
+</div>
+<h2>Scouts actifs par niveau</h2>
+<div class="card"><div class="chips">{% for n in niveaux %}<span class="chip"><b>{{ n.n }}</b> {{ n.libelle }}</span>{% empty %}<span class="muted">Aucun niveau défini.</span>{% endfor %}</div></div>
+<h2>Derniers paiements</h2>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scout</th><th>Formation</th><th>District</th><th>Montant</th><th>Statut</th></tr></thead><tbody>
+{% for p in recent %}<tr><td>{{ p.date|date:"d/m H:i" }}</td><td>{{ p.who }}</td><td>{{ p.formation }}</td><td>{{ p.district }}</td><td>{{ p.amount|floatformat:2 }} {{ p.currency }}</td><td><span class="badge {{ p.badge }}">{{ p.status }}</span></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Aucun paiement pour l'instant.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

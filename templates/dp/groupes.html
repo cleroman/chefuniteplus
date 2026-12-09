@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Groupes{% endblock %}{% block content %}
+<h1>Groupes et comités</h1>
+<form method="post" class="card narrow">{% csrf_token %}<input type="hidden" name="action" value="create_groupe"><label for="nom">Nouveau groupe</label><input id="nom" name="nom" required><p><button class="btn" type="submit">Créer</button></p></form>
+{% for g in groupes %}<div class="card"><h2>{{ g.nom }}</h2>
+<ul>{% for m in g.members %}<li><strong>{{ m.nom }} {{ m.postnom|default:"" }} {{ m.prenom }}</strong>{% if m.totem %} « {{ m.totem }} »{% endif %} — {{ m.fonction }} · {{ m.phones|join:", " }}</li>{% empty %}<li class="muted">Aucun membre.</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="add_member"><input type="hidden" name="groupe_id" value="{{ g.id }}">
+<div class="row"><div><label>Nom</label><input name="nom" required></div><div><label>Post-nom</label><input name="postnom"></div><div><label>Prénom</label><input name="prenom" required></div><div><label>Totem</label><input name="totem"></div>
+<div><label>Genre</label><select name="genre"><option value="M">Masculin</option><option value="F">Féminin</option></select></div><div><label>Fonction</label><input name="fonction" required></div>
+<div><label>Téléphones (3 max, séparés par une virgule)</label><input name="phones"></div></div>
+<p><button class="btn small" type="submit">Ajouter au comité</button></p></form></div>
+{% empty %}<p class="muted">Aucun groupe.</p>{% endfor %}
+{% endblock %}

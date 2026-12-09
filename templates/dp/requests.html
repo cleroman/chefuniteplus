@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Demandes de niveau{% endblock %}{% block content %}
+<h1>Demandes de niveau à vérifier</h1>
+<p class="muted">En validant, un code à 6 chiffres est envoyé <strong>directement par e-mail à l'apprenant</strong> : vous ne le voyez jamais.</p>
+{% for r in rows %}<div class="card"><strong>{{ r.prenom }} {{ r.nom }}</strong> ({{ r.email }}) — niveau demandé : <span class="badge">{{ r.niveau_code }}</span>
+<br><span class="muted">Soumise le {{ r.submitted_at|date:"d/m/Y H:i" }} · à traiter avant le {{ r.deadline_at|date:"d/m/Y H:i" }}</span>
+<ul>{% for d in r.docs %}<li>{% if d.kind == 'numero_scout' %}Numéro : {{ d.reference_number }}{% else %}<a href="{% url 'justificatif_file' d.id %}">{{ d.kind }} ({{ d.mime_type }})</a>{% endif %}</li>{% empty %}<li class="muted">Aucune pièce</li>{% endfor %}</ul>
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="request_id" value="{{ r.id }}">
+<div><button class="btn vert" name="action" value="validate" type="submit">Valider et envoyer le code</button></div>
+<div><label for="n-{{ r.id }}">Motif (si refus)</label><input id="n-{{ r.id }}" name="note" maxlength="500"></div>
+<div><br><button class="btn rouge" name="action" value="reject" type="submit">Refuser</button></div></form></div>
+{% empty %}<p class="muted">Aucune demande en attente.</p>{% endfor %}
+{% endblock %}

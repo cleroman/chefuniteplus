@@ -1,0 +1,8 @@
+<div class="prep">
+<span class="badge {% if m.prep_status == 'validee' %}vert{% elif m.prep_status == 'a_corriger' %}rouge{% elif m.prep_status == 'soumise' %}kaki{% endif %}">Préparation : {% if m.prep_status == 'validee' %}validée{% elif m.prep_status == 'a_corriger' %}à corriger{% elif m.prep_status == 'soumise' %}en attente du DP{% else %}non déposée{% endif %}</span>
+{% if m.prep_note %}<p class="fine">Remarque du DP : {{ m.prep_note }}</p>{% endif %}
+{% if m.prep_storage_key %}<a class="fine" href="{% url 'module_prep_file' m.id %}">{{ m.prep_name|default:"Mon fichier" }}</a>{% endif %}
+{% if m.prep_status != 'validee' %}<form method="post" action="{% url 'module_prep_upload' m.id %}" enctype="multipart/form-data" class="inline">{% csrf_token %}
+<label class="fine" for="prep-{{ m.id }}">Fichier Word (.docx, 10 Mo max)</label><input id="prep-{{ m.id }}" name="prep" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+<button class="btn small vert" type="submit">{% if m.prep_storage_key %}Remplacer{% else %}Déposer ma préparation{% endif %}</button></form>{% endif %}
+</div>

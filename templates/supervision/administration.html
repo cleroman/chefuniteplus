@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Administration{% endblock %}{% block content %}
+<h1>Administration</h1>
+<div class="card">{% if chain.ok %}<span class="badge vert">Journal d'audit intègre</span> {{ chain.checked }} entrée(s) vérifiée(s).
+{% else %}<div class="alert"><strong>ALERTE : la chaîne du journal d'audit est rompue</strong> à partir de l'entrée n° {{ chain.first_bad_id }}.</div>{% endif %}</div>
+<h2>Alertes</h2>
+<div class="card"><strong>Plus de 10 échecs de connexion sur 1 h :</strong> {{ failures|length }}
+</div>
+<h2>Dernières connexions</h2>
+<div class="table-wrap"><table><tbody>{% for l in logins %}<tr><td>{{ l.created_at|date:"d/m H:i" }}</td><td>{% if l.success %}<span class="badge vert">OK</span>{% else %}<span class="badge rouge">{{ l.reason }}</span>{% endif %}</td><td>{{ l.ip }}</td></tr>{% endfor %}</tbody></table></div>
+<h2>Journal d'audit (50 dernières écritures)</h2>
+<div class="table-wrap"><table><tbody>{% for a in audit %}<tr><td>{{ a.id }}</td><td>{{ a.occurred_at|date:"d/m H:i" }}</td><td>{{ a.actor_role|default:"système" }}</td><td>{{ a.action }} {{ a.table_name }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

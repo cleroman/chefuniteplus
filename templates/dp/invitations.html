@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Formateurs{% endblock %}{% block content %}
+<h1>Inviter un formateur</h1>
+<form method="post" class="card narrow">{% csrf_token %}{% include "dp/_invite_fields.html" %}
+<p><button class="btn" type="submit">Envoyer l'invitation</button></p></form>
+{% if wa_link %}<div class="card"><p><b>Message WhatsApp prêt.</b> Cliquez pour l'envoyer depuis votre WhatsApp : le lien d'invitation est déjà dans le message.</p><p><a class="btn vert" href="{{ wa_link }}" target="_blank" rel="noopener">Ouvrir WhatsApp</a></p></div>{% endif %}
+<h2>Invitations</h2>
+<div class="table-wrap"><table><tbody>{% for i in rows %}<tr><td>{% if i.channel == 'whatsapp' %}WhatsApp {{ i.phone }}{% else %}{{ i.email }}{% endif %}</td><td>{{ i.created_at|date:"d/m/Y" }}</td>
+<td>{% if i.accepted_at %}<span class="badge vert">Acceptée</span>{% elif i.revoked_at %}<span class="badge rouge">Remplacée</span>{% else %}<span class="badge kaki">En attente (expire le {{ i.expires_at|date:"d/m/Y" }})</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

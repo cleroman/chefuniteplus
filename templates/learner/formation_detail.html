@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ f.titre }}{% endblock %}{% block content %}
+<h1>{{ f.titre }}</h1>
+<div class="card"><p>{{ f.type_label }} · niveau requis : <strong>{{ f.niveau_requis_id }}</strong> · {{ f.district.nom }}</p>
+<p>Du {{ f.date_debut|date:"d/m/Y" }} au {{ f.date_fin|date:"d/m/Y" }} · {{ f.volume_horaire_total|floatformat:"-1" }} h · <strong>{{ f.prix_usd|floatformat:2 }} USD</strong> ({{ f.prix_cdf|floatformat:0 }} CDF)</p>
+{% if f.description %}<p>{{ f.description|linebreaksbr }}</p>{% endif %}
+<p>{% if f.has_syllabus %}<a class="btn small ghost" href="{% url 'formation_file' f.id 'syllabus' %}">Syllabus (PDF)</a>{% endif %}
+{% if f.has_fiche %} <a class="btn small ghost" href="{% url 'formation_file' f.id 'fiche' %}">Fiche technique (PDF)</a>{% endif %}</p></div>
+<h2>Modules</h2>
+<div class="table-wrap"><table><thead><tr><th>Désignation</th><th>Date</th><th>Volume</th></tr></thead><tbody>
+{% for m in modules %}<tr><td>{{ m.designation }}</td><td>{{ m.date_module|date:"d/m/Y" }}</td><td>{{ m.volume_horaire|floatformat:"-1" }} h</td></tr>{% endfor %}</tbody></table></div>
+{% if cup.role == 'apprenant' %}<p>
+{% if f.enrollment_id %}{% if f.inscription == 'payee' %}<a class="btn vert" href="{% url 'badge' f.enrollment_id %}">Mon badge</a>{% else %}<a class="btn" href="{% url 'pay' f.enrollment_id %}">Régler ma formation</a>{% endif %}
+{% elif f.status == 'publiee' %}<form method="post" action="{% url 'enroll' f.id %}">{% csrf_token %}<button class="btn" type="submit">M'inscrire</button></form>{% endif %}</p>{% endif %}
+{% endblock %}

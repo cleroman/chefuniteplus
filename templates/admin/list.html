@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ label }}{% endblock %}{% block content %}
+<h1>{{ label }}</h1>
+<p><a class="btn ghost small" href="{% url 'admin_index' %}">Toutes les tables</a>{% if not readonly %} <a class="btn small" href="{% url 'admin_new' slug %}">Ajouter</a>{% endif %}</p>
+<div class="table-wrap"><table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for r in rows %}<tr>{% for c in r.cells %}<td>{{ c }}</td>{% endfor %}
+<td>{% if not readonly %}<a class="btn small ghost" href="{% url 'admin_edit' slug r.pk %}">Modifier</a>
+<form class="inline" method="post" action="{% url 'admin_delete' slug r.pk %}">{% csrf_token %}<button class="btn small rouge" type="submit">Supprimer</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="muted">Aucune ligne.</td></tr>{% endfor %}
+</tbody></table></div>
+<p>{% if page.has_previous %}<a class="btn small ghost" href="?page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+Page {{ page.number }} / {{ page.paginator.num_pages }}
+{% if page.has_next %}<a class="btn small ghost" href="?page={{ page.next_page_number }}">Suivant</a>{% endif %}</p>
+{% endblock %}

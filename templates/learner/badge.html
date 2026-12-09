@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}{% block title %}Badge{% endblock %}{% block content %}
+<div class="pagehead noprint"><div><h1>Mon badge</h1><p class="muted">Présentez-le au formateur à chaque module. Le QR est signé : il ne peut pas être falsifié.</p></div></div>
+<div class="badge-card">
+<div class="hd"><img src="{% static 'img/logo.svg' %}" alt=""><div><b>Chefuniteplus</b><small>Badge d'accès · N° {{ info.numero }}</small></div></div>
+<div class="band"></div>
+<div class="bd">{% if info.photo %}<img class="bphoto" src="{% url 'photo_file' info.uid %}" alt="">{% endif %}<h1>{{ info.nom }}</h1>{% if info.totem %}<p class="muted">Totem : {{ info.totem }}</p>{% endif %}
+<p><b>{{ info.titre }}</b></p><p class="muted">{{ info.district }} · {{ info.date_debut|date:"d/m/Y" }} → {{ info.date_fin|date:"d/m/Y" }}</p>
+<div class="qr">{{ qr|safe }}</div></div>
+<div class="ft">Émis le {{ info.emis|date:"d/m/Y" }} · Présentez ce QR code au formateur à chaque module</div>
+</div>
+<p class="center noprint"><a class="btn" href="{% url 'badge_pdf' enrollment_id %}">Télécharger le PDF</a> <a class="btn ghost" href="{% url 'badge_png' enrollment_id %}">Image du QR</a> <button class="btn ghost" type="button" data-print>Imprimer</button></p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Ma séance{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>{{ module.designation }}</h1><p class="muted">{{ module.titre }} · {{ module.date_module|date:"d/m/Y" }} · {{ module.volume_horaire|floatformat:"-1" }} h</p></div>
+<span><a class="btn vert" href="{% url 'scan' module.id %}">Ouvrir le pointage</a> <a class="btn ghost" href="{% url 'roster_csv' module.id %}">Exporter en CSV</a>{% if module.pdf_storage_key %} <a class="btn ghost" href="{% url 'module_file' module.id %}">Support de cours</a>{% endif %}</span></div>
+<div class="kpis"><div class="kpi"><b>{{ total }}</b><span>apprenant(s) inscrit(s) et payé(s)</span></div><div class="kpi"><b>{{ here }}</b><span>présent(s)</span></div><div class="kpi"><b>{{ absent }}</b><span>pas encore pointé(s)</span></div><div class="kpi"><b>{{ pct }} %</b><span>de présence<div class="progress"><i class="w{{ pct }}"></i></div></span></div></div>
+<form method="get" class="card filters"><div><label for="q">Rechercher un apprenant</label><input id="q" name="q" value="{{ q }}" placeholder="Nom ou totem"></div><div class="fa"><button class="btn" type="submit">Rechercher</button></div></form>
+<div class="table-wrap"><table><thead><tr><th>Apprenant</th><th>Niveau</th><th>District</th><th>Téléphone</th><th>Présence</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><div class="person">{% if r.photo %}<img class="mini" src="{% url 'photo_file' r.uid %}" alt="">{% else %}<span class="mini ini">{{ r.name|first }}</span>{% endif %}<div><b>{{ r.name }}</b>{% if r.totem %}<br><span class="muted fine">« {{ r.totem }} »</span>{% endif %}</div></div></td>
+<td>{{ r.niveau|default:"—" }}</td><td>{{ r.district|default:"—" }}</td><td>{{ r.phone|default:"—" }}</td>
+<td>{% if r.present %}<span class="badge vert">Présent · {{ r.at|date:"H:i" }}</span>{% else %}<span class="badge">Absent</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">{% if q %}Aucun apprenant ne correspond à « {{ q }} ».{% else %}Aucun apprenant n'a encore payé cette formation.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Paiement{% endblock %}{% block content %}
+<h1>Régler « {{ e.titre }} »</h1>
+<div class="card narrow"><form method="post">{% csrf_token %}
+<label for="currency">Devise</label><select id="currency" name="currency"><option value="USD">{{ e.prix_usd|floatformat:2 }} USD</option><option value="CDF">{{ e.prix_cdf|floatformat:0 }} CDF</option></select>
+<label for="operator">Opérateur mobile money</label>
+<select id="operator" name="operator">{% for code, label in operators %}{% for a in accounts %}{% if a.operator == code %}<option value="{{ code }}">{{ label }}</option>{% endif %}{% endfor %}{% endfor %}</select>
+{% if not accounts %}<div class="alert">Votre district n'a pas encore configuré de compte de réception. Contactez votre DP.</div>{% endif %}
+<div class="alert">Vous verrez le <strong>nom et le numéro du bénéficiaire</strong> avant de payer. Vérifiez-les. Chefuniteplus ne vous demandera jamais votre code PIN.</div>
+<p><button class="btn" type="submit"{% if not accounts %} disabled{% endif %}>Continuer</button></p></form></div>
+{% endblock %}
