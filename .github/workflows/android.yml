@@ -1,6 +1,4 @@
-# Construit l'APK Android a chaque modification du dossier android/ (ou a la demande) et le depose dans
-# static/app/chefuniteplus.apk : le site le propose ensuite en telechargement sur /application/.
-name: APK Android
+﻿name: APK Android
 on:
   workflow_dispatch:
   push:
@@ -13,11 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
+      - name: Accepter les licences du SDK Android (deja installe sur le serveur)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Construire l'APK
         working-directory: android
         run: gradle --no-daemon assembleDebug -PSITE_URL="${SITE_URL:-https://chefuniteplus.onrender.com}"
@@ -31,4 +30,5 @@ jobs:
           git config user.email "actions@github.com"
           git add -f static/app/chefuniteplus.apk
           git commit -m "APK Android mis a jour" || echo "rien a publier"
+          git pull --rebase origin main || true
           git push
