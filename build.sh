@@ -10,3 +10,7 @@ python manage.py seed || true
 if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
   python manage.py createadmin --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD" || true
 fi
+# Comptes de test : mettre CREATE_TEST_ACCOUNTS=1 dans Render (a remettre a 0 avant la vraie mise en service).
+if [ "${CREATE_TEST_ACCOUNTS:-0}" = "1" ]; then
+  python manage.py testaccounts --password "${TEST_PASSWORD:-Chefunite2026!}"
+fi
