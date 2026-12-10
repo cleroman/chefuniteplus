@@ -1,6 +1,6 @@
-{% extends "base.html" %}{% block content %}
+{% extends "base.html" %}{% load static %}{% block content %}
 <div class="auth">
-<aside class="auth-side">{% block aside %}{% endblock %}</aside>
+<aside class="auth-side"><img class="auth-logo" src="{% static 'img/logo.png' %}" width="84" height="84" alt="Scouts de la RDC">{% block aside %}{% endblock %}</aside>
 <section class="auth-main">{% block form %}{% endblock %}</section>
 </div>
 {% endblock %}

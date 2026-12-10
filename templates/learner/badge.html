@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load static %}{% block title %}Badge{% endblock %}{% block content %}
 <div class="pagehead noprint"><div><h1>Mon badge</h1><p class="muted">Présentez-le au formateur à chaque module. Le QR est signé : il ne peut pas être falsifié.</p></div></div>
 <div class="badge-card">
-<div class="hd"><img src="{% static 'img/logo.svg' %}" alt=""><div><b>Chefuniteplus</b><small>Badge d'accès · N° {{ info.numero }}</small></div></div>
+<div class="hd"><img src="{% static 'img/logo.png' %}" alt=""><div><b>Chefuniteplus</b><small>Badge d'accès · N° {{ info.numero }}</small></div></div>
 <div class="band"></div>
 <div class="bd">{% if info.photo %}<img class="bphoto" src="{% url 'photo_file' info.uid %}" alt="">{% endif %}<h1>{{ info.nom }}</h1>{% if info.totem %}<p class="muted">Totem : {{ info.totem }}</p>{% endif %}
 <p><b>{{ info.titre }}</b></p><p class="muted">{{ info.district }} · {{ info.date_debut|date:"d/m/Y" }} → {{ info.date_fin|date:"d/m/Y" }}</p>

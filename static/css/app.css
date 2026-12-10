@@ -33,7 +33,7 @@ svg.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;
 .topbar{position:sticky;top:0;z-index:20;background:var(--mauve-900);color:#fff;border-bottom:3px solid var(--kaki-500)}
 .topbar .in{display:flex;align-items:center;gap:.9rem;padding:.55rem 1rem;min-height:56px}
 .brand{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none;font:700 1.12rem var(--font-d);letter-spacing:-.01em}
-.brand:hover{color:#fff}.brand img{width:32px;height:32px}
+.brand:hover{color:#fff}.brand img{width:32px;height:32px;border-radius:50%;background:#fff}
 .navtoggle{position:absolute;opacity:0;pointer-events:none}
 .burger{display:none;cursor:pointer;padding:.4rem;border-radius:8px;color:#fff}.burger svg{width:26px;height:26px}
 .spacer{flex:1}
@@ -145,7 +145,7 @@ code.secret{font:600 1rem ui-monospace,Consolas,monospace;letter-spacing:.08em;w
 .btn.lg{min-height:50px;padding:.6rem 1.6rem;font-size:1.02rem}
 .idcard{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-2);border:1px solid var(--line);max-width:340px;margin-inline:auto;transform:rotate(2.2deg)}
 .idcard .hd{background:var(--mauve-800);color:#fff;padding:1rem 1.2rem .9rem;display:flex;align-items:center;gap:.7rem;position:relative}
-.idcard .hd img{width:34px;height:34px}.idcard .hd b{font:700 1.02rem var(--font-d)}.idcard .hd small{display:block;opacity:.8;font-size:.76rem}
+.idcard .hd img{width:44px;height:44px}.idcard .hd b{font:700 1.02rem var(--font-d)}.idcard .hd small{display:block;opacity:.8;font-size:.76rem}
 .idcard .band{height:8px;background:var(--kaki-500)}
 .idcard .bd{padding:1.1rem 1.2rem 1.3rem;text-align:center}
 .idcard .bd h3{margin:.2rem 0 0;font-size:1.15rem}.idcard .bd p{margin:.15rem 0;color:var(--muted);font-size:.88rem}
@@ -162,7 +162,7 @@ code.secret{font:600 1rem ui-monospace,Consolas,monospace;letter-spacing:.08em;w
 /* ---------- badge (carte d'accès) ---------- */
 .badge-card{max-width:380px;margin:1rem auto;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-2);border:1px solid var(--line);text-align:center}
 .badge-card .hd{background:var(--mauve-800);color:#fff;padding:1.1rem 1.3rem;display:flex;align-items:center;gap:.7rem;text-align:left}
-.badge-card .hd img{width:38px;height:38px}.badge-card .hd b{font:700 1.08rem var(--font-d)}.badge-card .hd small{display:block;opacity:.8;font-size:.78rem}
+.badge-card .hd img{width:52px;height:52px}.badge-card .hd b{font:700 1.08rem var(--font-d)}.badge-card .hd small{display:block;opacity:.8;font-size:.78rem}
 .badge-card .band{height:9px;background:var(--kaki-500)}
 .badge-card .bd{padding:1.3rem 1.4rem}.badge-card h1{font-size:1.4rem;margin:.1rem 0}
 .badge-card .ft{background:var(--kaki-100);padding:.75rem 1rem;font-size:.82rem;color:var(--kaki-700);font-weight:600}
@@ -356,3 +356,4 @@ label{font-weight:600;font-size:.88rem;color:var(--ink-2);display:block;margin:.
 @media (max-width:640px){h1{font-size:1.45rem}.pagehead{flex-direction:column}.table-wrap td,.table-wrap th{padding:.55rem .6rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .codebox{font-size:1.8rem;letter-spacing:.5rem;text-align:center;max-width:14rem;font-variant-numeric:tabular-nums}
+.auth-logo{display:block;width:84px;height:84px;margin:0 0 1rem;border-radius:50%;background:#fff}

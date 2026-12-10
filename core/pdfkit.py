@@ -5,7 +5,10 @@ de cours utilise `pypdf` (pur Python). Aucun contenu n'est produit côté naviga
 """
 from __future__ import annotations
 
+import zlib
 from datetime import date
+from functools import lru_cache
+from pathlib import Path
 
 PAGE_A4 = (595, 842)
 PAGE_CARD = (420, 595)            # A5 portrait : badge imprimable
@@ -22,10 +25,30 @@ def _width(s: str, size: float, bold: bool = False) -> float:
     return len(s) * size * (0.56 if bold else 0.52)
 
 
+@lru_cache(maxsize=1)
+def _logo():
+    """Logo du site (static/img/logo-pdf.png) prêt à être inclus dans un PDF : (largeur, hauteur, RGB, alpha) compressés."""
+    try:
+        from PIL import Image
+        im = Image.open(Path(__file__).resolve().parent.parent / "static" / "img" / "logo-pdf.png").convert("RGBA")
+        r, g, b, a = im.split()
+        rgb = Image.merge("RGB", (r, g, b)).tobytes()
+        return im.width, im.height, zlib.compress(rgb, 9), zlib.compress(a.tobytes(), 9)
+    except Exception:
+        return None
+
+
 class Page:
     def __init__(self, size=PAGE_A4):
         self.w, self.h = size
         self.ops: list[bytes] = []
+        self.uses_logo = False
+
+    def logo(self, x, y, size):
+        """Dessine le logo (carré de côté `size`) ; ignoré si l'image est introuvable."""
+        if _logo():
+            self.uses_logo = True
+            self.ops.append(b"q %.2f 0 0 %.2f %.2f %.2f cm /Im1 Do Q" % (size, size, x, y))
 
     def rect(self, x, y, w, h, rgb):
         self.ops.append(b"%.3f %.3f %.3f rg %.2f %.2f %.2f %.2f re f" % (*rgb, x, y, w, h))
@@ -82,12 +105,20 @@ def build(pages: list[Page], title: str = "Chefuniteplus") -> bytes:
     add(b"")                                   # 2 : arbre des pages
     f1 = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
     f2 = add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")
+    img = None
+    if any(pg.uses_logo for pg in pages) and _logo():
+        w, h, rgb, alpha = _logo()
+        mask = add(b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 "
+                   b"/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream" % (w, h, len(alpha), alpha))
+        img = add(b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 "
+                  b"/Filter /FlateDecode /SMask %d 0 R /Length %d >>\nstream\n%s\nendstream" % (w, h, mask, len(rgb), rgb))
     kids = []
     for pg in pages:
         body = pg.content()
         c = add(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(body), body))
+        xobj = b" /XObject << /Im1 %d 0 R >>" % img if (pg.uses_logo and img) else b""
         kids.append(add(b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Contents %d 0 R "
-                        b"/Resources << /Font << /F1 %d 0 R /F2 %d 0 R >> >> >>" % (pg.w, pg.h, c, f1, f2)))
+                        b"/Resources << /Font << /F1 %d 0 R /F2 %d 0 R >>%s >> >>" % (pg.w, pg.h, c, f1, f2, xobj)))
     info = add(b"<< /Title (%s) /Producer (Chefuniteplus) >>" % _esc(title))
     objs[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
     objs[1] = b"<< /Type /Pages /Kids [%s] /Count %d >>" % (b" ".join(b"%d 0 R" % k for k in kids), len(kids))
@@ -111,8 +142,9 @@ def cover_pdf(*, titre, niveau, district, dp, heures, modules, generated: date |
     pg.rect(0, 0, 595, 842, LIGHT)
     pg.rect(0, 700, 595, 142, MAUVE)
     pg.rect(0, 692, 595, 8, KAKI)
+    pg.logo(487, 735, 80)
     pg.text(48, 790, "SYLLABUS DE FORMATION", 12, True, WHITE)
-    y = pg.paragraph(48, 758, titre, 24, width=500, leading=30, rgb=WHITE)
+    y = pg.paragraph(48, 758, titre, 24, width=410, leading=30, rgb=WHITE)
     pg.text(48, 650, "Niveau cible", 10, False, MUTED)
     pg.text(48, 632, niveau, 15, True)
     pg.text(48, 600, "District", 10, False, MUTED)
@@ -137,16 +169,18 @@ def cover_pdf(*, titre, niveau, district, dp, heures, modules, generated: date |
 def badge_pdf(*, name, totem, role, titre, district, dates, qr_payload, issued, number) -> bytes:
     pg = Page(PAGE_CARD)
     pg.rect(0, 0, 420, 595, WHITE)
-    pg.rect(0, 475, 420, 120, MAUVE)
-    pg.rect(0, 467, 420, 8, KAKI)
-    pg.text(30, 555, "CHEFUNITEPLUS", 13, True, WHITE)
-    pg.text(390, 555, role.upper(), 10, True, WHITE, align="right")
-    pg.paragraph(30, 520, name, 22, width=360, leading=26, rgb=WHITE)
+    pg.rect(0, 455, 420, 140, MAUVE)
+    pg.rect(0, 447, 420, 8, KAKI)
+    pg.logo(26, 518, 62)
+    pg.text(100, 556, "CHEFUNITEPLUS", 13, True, WHITE)
+    pg.text(100, 540, "Scouts de la RDC", 9, False, WHITE)
+    pg.text(390, 556, role.upper(), 10, True, WHITE, align="right")
+    pg.paragraph(30, 498, name, 20, width=360, leading=24, rgb=WHITE)
     if totem:
-        pg.text(30, 486, f"Totem : {totem}", 11, False, WHITE)
-    pg.qr(qr_payload, 85, 215, 250, rgb=MAUVE, border=2)
-    pg.text(210, 195, "Présentez ce code au formateur", 10, False, MUTED, align="center")
-    y = pg.paragraph(30, 160, titre, 13, width=360, leading=17)
+        pg.text(30, 464, f"Totem : {totem}", 10, False, WHITE)
+    pg.qr(qr_payload, 94, 200, 232, rgb=MAUVE, border=2)
+    pg.text(210, 182, "Présentez ce code au formateur", 10, False, MUTED, align="center")
+    y = pg.paragraph(30, 156, titre, 13, width=360, leading=17)
     pg.text(30, y - 2, district, 10, False, MUTED)
     pg.text(30, y - 18, dates, 10, False, MUTED)
     pg.rect(0, 0, 420, 40, LIGHT)

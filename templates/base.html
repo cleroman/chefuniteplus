@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b1142">
 <title>{% block title %}{{ site_cfg.site_name }}{% endblock %} · {{ site_cfg.site_name }}</title>
-<link rel="icon" href="{% static 'img/logo.svg' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">{% if in_app %}<link rel="stylesheet" href="{% static 'css/mobile.css' %}">{% endif %}
+<link rel="icon" type="image/png" href="{% static 'img/logo-64.png' %}"><link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">{% if in_app %}<link rel="stylesheet" href="{% static 'css/mobile.css' %}">{% endif %}
 </head><body class="{% if not cup %}public{% endif %}{% if in_app %} appmode{% endif %}">
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
@@ -28,7 +28,7 @@
 {% if cup %}<input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Ouvrir le menu">{% endif %}
 <header class="topbar"><div class="in">
 {% if cup %}<label for="navtoggle" class="burger" aria-hidden="true"><svg class="i"><use href="#i-menu"/></svg></label>{% endif %}
-<a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt=""><span>{{ site_cfg.site_name }}</span></a>
+<a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo-64.png' %}" width="32" height="32" alt=""><span>{{ site_cfg.site_name }}</span></a>
 <span class="spacer"></span>
 {% if cup %}<a class="bell" href="{% url 'notifications' %}" aria-label="Notifications{% if unread %} ({{ unread }} non lues){% endif %}"><svg class="i"><use href="#i-bell"/></svg>{% if unread %}<b>{{ unread }}</b>{% endif %}</a><div class="who"><span><b>{{ cup.prenom|default:cup.email }}</b>{{ role_label }}</span><div class="avatar-s" aria-hidden="true">{{ initial }}</div></div>
 {% else %}<nav class="toplinks" aria-label="Accès"><a href="{% url 'login' %}">Connexion</a><a class="cta" href="{% url 'register' %}">Créer un compte</a></nav>{% endif %}
