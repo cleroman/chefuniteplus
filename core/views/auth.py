@@ -79,7 +79,7 @@ def login_view(request):
     if request.cup:
         return redirect(dashboard_for(request.cup["role"]))
     if request.method == "POST":
-        email = text(request, "email", 254).lower()
+        email = " ".join(text(request, "email", 254).lower().split())
         password = request.POST.get("password") or ""
         ip = request.client_ip or "inconnue"
         if not (ratelimit.allow(f"login:{ip}:{email}", 5, 900) and ratelimit.allow(f"login-ip:{ip}", 40, 900)):
@@ -245,7 +245,7 @@ def _record_consents(user: m.User, docs, ip) -> None:
     m.Consent.objects.bulk_create([m.Consent(user=user, document=d, ip=ip) for d in docs])
 
 
-LOGIN_RE = re.compile(r"[a-z0-9][a-z0-9._-]{2,39}")
+LOGIN_MIN, LOGIN_MAX = 9, 40      # identifiant libre : au moins 9 caractères, sans « @ » (réservé aux e-mails)
 ETATS_CIVILS = [("celibataire", "Célibataire"), ("marie", "Marié(e)"), ("divorce", "Divorcé(e)"), ("veuf", "Veuf / veuve")]
 
 
@@ -280,8 +280,11 @@ def _validate_identity(request) -> tuple[dict, list[str]]:
         errors.append("L'état civil est obligatoire à partir de 19 ans.")
     if age < 19:
         d["etat_civil"] = ""
-    if not LOGIN_RE.fullmatch(d["login"]):
-        errors.append("Identifiant : 3 à 40 caractères (lettres minuscules, chiffres, point, tiret ou souligné).")
+    d["login"] = " ".join(d["login"].split())          # espaces superflus retirés
+    if not LOGIN_MIN <= len(d["login"]) <= LOGIN_MAX or "@" in d["login"]:
+        errors.append(f"Identifiant : choisissez ce que vous voulez, au moins {LOGIN_MIN} caractères (sans @).")
+    elif m.User.objects.filter(login=d["login"]).exists():
+        errors.append("Cet identifiant est déjà pris : choisissez-en un autre.")
     if "@" not in d["email"] or " " in d["email"]:
         errors.append("Adresse e-mail invalide.")
     digits = re.sub(r"\D", "", request.POST.get("phone", ""))

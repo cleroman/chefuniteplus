@@ -108,7 +108,8 @@ def scan(request, module_id):
     for a in m.Attendance.objects.filter(module=module).select_related("enrollment__apprenant").order_by("-scanned_at"):
         u = a.enrollment.apprenant
         present.append({"nom": u.nom, "postnom": u.postnom, "prenom": u.prenom, "scanned_at": a.scanned_at})
-    return render(request, "formateur/scan.html", {"module": module, "present": present, "event": uuid.uuid4()})
+    inscrits = m.Enrollment.objects.filter(formation_id=module.formation_id, status="payee").count()
+    return render(request, "formateur/scan.html", {"module": module, "present": present, "event": uuid.uuid4(), "inscrits": inscrits})
 
 
 @access("formateur")

@@ -78,6 +78,9 @@ class Command(BaseCommand):
                                     date_fin=today + timedelta(days=8), volume_horaire=Decimal("2"), formateur=trainer, ordre=1, validated_at=now)
             m.Module.objects.create(formation=pub, designation="Module 2 - Pratique", date_module=today + timedelta(days=9),
                                     date_fin=today + timedelta(days=10), volume_horaire=Decimal("2"), formateur=trainer2, ordre=2, validated_at=now)
+        # tous les apprenants de test sont inscrits et ont payé : le formateur peut scanner leurs badges tout de suite
+        for ap in m.User.objects.filter(role="apprenant", email__endswith="@test.cd"):
+            m.Enrollment.objects.update_or_create(apprenant=ap, formation=pub, defaults={"status": "payee", "badge_issued_at": now})
         brouillon, created = m.Formation.objects.get_or_create(
             district=district, titre="Formation en preparation (brouillon)", defaults=dict(
                 created_by=dp, type="formateurs", niveau_cible="troupe", niveau_requis=ras, date_debut=today + timedelta(days=30),
@@ -92,4 +95,6 @@ class Command(BaseCommand):
             m.ExchangeRate.objects.create(usd_to_cdf=Decimal("2800"))
         total = m.User.objects.filter(email__endswith="@test.cd").count()
         self.stdout.write(self.style.SUCCESS(f"{total} comptes de test prêts. Mot de passe : {password}"))
+        self.stdout.write("Rôles : admin (administrateur), dpg (directeur général pédagogique), dp (directeur provincial), "
+                          "formateur.<niveau> (7 niveaux), apprenant.<niveau> (7 niveaux, tous inscrits et payés à la formation de démonstration).")
         self.stdout.write("Connexion : admin, dpg, dp, formateur.<niveau>, apprenant.<niveau> (ex. apprenant.woodbadge) ou <identifiant>@test.cd")

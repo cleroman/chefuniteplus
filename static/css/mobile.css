@@ -3,7 +3,7 @@
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-behavior-y:none}
 .appmode *{box-shadow:none!important;transition:none!important;animation:none!important}
-.appmode .side,.appmode .foot,.appmode .burger,.appmode .who,.appmode .toplinks,.appmode .help{display:none!important}
+.appmode .foot,.appmode .burger,.appmode .who,.appmode .help{display:none!important}
 .appmode .shell{display:block}
 .appmode .topbar{position:sticky;top:0;border-bottom:0;background:var(--mauve-700)}
 .appmode .topbar .in{min-height:50px;padding:0 14px}
@@ -59,3 +59,24 @@ body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-beha
 .tabbar a.on{color:var(--mauve-600)}
 .tabbar a.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--mauve-600)}
 @media (prefers-color-scheme:dark){.appmode .tabbar{background:#1f1829}.tabbar a{color:#a79bb7}.tabbar a.on{color:#cdb6ea}}
+
+/* Menu complet du rôle : feuille plein écran ouverte par l'onglet « Menu » (contient aussi Mon compte et Déconnexion) */
+.appmode .side{display:none;transform:none;max-width:none;width:auto;position:fixed;left:0;right:0;top:50px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));z-index:40;height:auto;overflow-y:auto;padding:10px 14px 24px;background:var(--bg)}
+.appmode.menu-open .side{display:block}
+.appmode.menu-open{overflow:hidden}
+.appmode .sidehead{display:block;padding:6px 4px 12px}.appmode .sidehead b{display:block;font-size:1.1rem;color:var(--ink)}.appmode .sidehead span{color:var(--muted);font-size:.85rem}
+.appmode .side h4{margin:14px 4px 6px;color:var(--muted)}
+.appmode .side a,.appmode .side button{min-height:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-size:1rem;padding:.6rem .9rem}
+.appmode .side a.on{background:var(--mauve-100);color:var(--mauve-800);box-shadow:none}
+.appmode .side form button{color:var(--rouge-700);font-weight:650}
+.appmode .toplinks{display:flex}
+.appmode .toplinks a{padding:.4rem .7rem;font-size:.88rem}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 .7rem var(--font);color:#7d7389;background:none;border:0;cursor:pointer}
+.tabbar button .i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7}
+.appmode.menu-open .tabbar button{color:var(--mauve-600)}
+.sidehead{display:none}
+
+.appback{background:none;border:0;color:#fff;font-size:2rem;line-height:1;padding:0 10px 4px 0;cursor:pointer;min-width:34px;min-height:44px}
+.appmode .scan-count{margin-bottom:10px}
+.appmode .scan-view{border-radius:14px}
+.appmode .msg{border-radius:12px}

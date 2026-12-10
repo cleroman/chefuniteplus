@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% load static %}{% block title %}Pointage{% endblock %}{% block content %}
 <div class="pagehead"><div><h1>Pointage — {{ module.designation }}</h1>
 <p class="muted">{{ module.titre }} · {{ module.date_module|date:"d/m/Y" }}. Seuls les inscrits ayant payé cette formation sont acceptés.</p></div>
-<div class="scan-count"><b id="scan-count">{{ present|length }}</b><span>présents</span></div></div>
+<div class="scan-count"><b id="scan-count">{{ present|length }}</b><span>présents sur {{ inscrits }}</span></div></div>
+{% if not inscrits %}<div class="msg warning">Aucun apprenant n'a encore payé cette formation : il n'y a personne à pointer pour le moment.</div>{% endif %}
 <div class="scan-grid">
 <div class="card" id="scan-box" data-url="{% url 'scan_image' module.id %}">
 <h2>Scanner un badge</h2>

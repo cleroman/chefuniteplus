@@ -18,7 +18,7 @@
 </div>
 <label for="adresse">Adresse du domicile</label><input id="adresse" name="adresse" value="{{ form.adresse|default:'' }}" required maxlength="200" autocomplete="street-address">
 <div class="row">
-<div><label for="login">Identifiant de connexion</label><input id="login" name="login" value="{{ form.login|default:'' }}" required minlength="3" maxlength="40" autocomplete="username" autocapitalize="none"></div>
+<div><label for="login">Identifiant de connexion</label><input id="login" name="login" value="{{ form.login|default:'' }}" required minlength="9" maxlength="40" placeholder="Au moins 9 caractères, à votre choix" autocomplete="username" autocapitalize="none"></div>
 <div><label for="email">Adresse e-mail personnelle</label><input id="email" name="email" type="email" value="{{ form.email|default:'' }}" required autocomplete="email"></div>
 <div><label for="password">Mot de passe (10 caractères minimum)</label><input id="password" name="password" type="password" required minlength="10" autocomplete="new-password"></div>
 <div><label for="password2">Confirmation</label><input id="password2" name="password2" type="password" required minlength="10" autocomplete="new-password"></div>

@@ -5,7 +5,7 @@
 <div class="table-wrap"><table><thead><tr><th>Module</th><th>Date</th><th>Durée</th><th>Formateur</th><th></th></tr></thead><tbody>
 {% for x in mods %}<tr><td><b>{{ x.designation }}</b></td><td>{{ x.date_module|date:"d/m/Y" }}</td><td>{{ x.volume_horaire }} h</td>
 <td>{% if x.est_a_moi %}<span class="badge vert">Vous</span>{% else %}{{ x.formateur.prenom }} {{ x.formateur.nom }}{% endif %}</td>
-<td>{% if x.est_a_moi %}<a class="btn small vert" href="{% url 'scan' x.id %}">Scanner les QR ({{ x.presents }} présent{{ x.presents|pluralize }})</a> <a class="btn small ghost" href="{% url 'module_roster' x.id %}">Apprenants</a>{% endif %}</td></tr>
+<td>{% if x.est_a_moi %}{% if inscrits %}<a class="btn small vert" href="{% url 'scan' x.id %}">Scanner les QR ({{ x.presents }} présent{{ x.presents|pluralize }})</a>{% else %}<span class="muted small">Aucun inscrit payé</span>{% endif %} <a class="btn small ghost" href="{% url 'module_roster' x.id %}">Apprenants</a>{% endif %}</td></tr>
 {% endfor %}</tbody></table></div>
 <p class="muted small">Vous ne pouvez pointer que les modules qui vous sont attribués. Seuls les inscrits ayant payé cette formation sont acceptés.</p>
 {% endblock %}

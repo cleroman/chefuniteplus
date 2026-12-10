@@ -2,6 +2,6 @@
 <div class="pagehead"><div><h1>Mes modules</h1><p class="muted">Les modules qui vous sont attribués, avec le suivi des présences.</p></div><a class="btn ghost" href="{% url 'trainer_badge' %}">Ma carte professionnelle (PDF)</a></div>
 <div class="table-wrap"><table><thead><tr><th>Module</th><th>Formation</th><th>Date</th><th>Présences</th><th></th></tr></thead><tbody>
 {% for m in rows %}<tr><td><b>{{ m.designation }}</b></td><td>{{ m.titre }}</td><td>{{ m.date_module|date:"d/m/Y" }}</td><td>{{ m.presents }} / {{ m.inscrits }}</td>
-<td>{% include "formateur/_prep.html" %}<br><a class="btn small" href="{% url 'scan' m.id %}">Pointage</a> <a class="btn small ghost" href="{% url 'module_roster' m.id %}">Apprenants</a> <a class="btn small ghost" href="{% url 'roster_csv' m.id %}">CSV</a></td></tr>
+<td>{% include "formateur/_prep.html" %}<br>{% if m.inscrits %}<a class="btn small vert" href="{% url 'scan' m.id %}">Scanner les QR</a>{% else %}<span class="muted small">Aucun inscrit payé pour l'instant</span>{% endif %} <a class="btn small ghost" href="{% url 'module_roster' m.id %}">Apprenants</a> <a class="btn small ghost" href="{% url 'roster_csv' m.id %}">CSV</a></td></tr>
 {% empty %}<tr><td colspan="5" class="muted">Aucun module ne vous est attribué pour l'instant. Votre directeur provincial vous en attribuera.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

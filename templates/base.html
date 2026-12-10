@@ -28,13 +28,14 @@
 {% if cup %}<input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Ouvrir le menu">{% endif %}
 <header class="topbar"><div class="in">
 {% if cup %}<label for="navtoggle" class="burger" aria-hidden="true"><svg class="i"><use href="#i-menu"/></svg></label>{% endif %}
-<a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt="">{{ site_cfg.site_name }}</a>
+<a class="brand" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt=""><span>{{ site_cfg.site_name }}</span></a>
 <span class="spacer"></span>
 {% if cup %}<a class="bell" href="{% url 'notifications' %}" aria-label="Notifications{% if unread %} ({{ unread }} non lues){% endif %}"><svg class="i"><use href="#i-bell"/></svg>{% if unread %}<b>{{ unread }}</b>{% endif %}</a><div class="who"><span><b>{{ cup.prenom|default:cup.email }}</b>{{ role_label }}</span><div class="avatar-s" aria-hidden="true">{{ initial }}</div></div>
 {% else %}<nav class="toplinks" aria-label="Accès"><a href="{% url 'login' %}">Connexion</a><a class="cta" href="{% url 'register' %}">Créer un compte</a></nav>{% endif %}
 </div></header>
 {% if cup %}<div class="shell">
-<nav class="side" aria-label="Navigation principale">
+<nav class="side" id="sidenav" aria-label="Navigation principale">
+<div class="sidehead"><b>{{ cup.prenom|default:cup.email }}</b><span>{{ role_label }}</span></div>
 {% if cup.status != 'actif' %}
 <a href="{% if cup.role == 'apprenant' %}{% url 'wizard' %}{% else %}{% url 'mfa_setup' %}{% endif %}" class="on"><svg class="i"><use href="#i-shield"/></svg>{% if cup.role == 'apprenant' %}Terminer l'inscription{% else %}Sécuriser mon compte{% endif %}</a>
 {% elif cup.role == 'apprenant' %}
@@ -99,7 +100,7 @@
 {% elif cup.role == 'formateur' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'trainer_modules' %}"><svg class="i"><use href="#i-scan"/></svg>Pointage</a><a href="{% url 'my_learners' %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
 {% elif cup.role == 'dp' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'dp_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'dp_payments' %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
 {% else %}<a href="{% url 'gestion' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'g_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'g_comptes' %}"><svg class="i"><use href="#i-users"/></svg>Comptes</a>{% endif %}
-<a href="{% url 'account' %}"><svg class="i"><use href="#i-user"/></svg>Compte</a></nav>{% endif %}
+<button type="button" id="tab-menu" aria-expanded="false" aria-controls="sidenav"><svg class="i"><use href="#i-menu"/></svg>Menu</button></nav>{% endif %}
 {% endwith %}
 {% block scripts %}{% endblock %}
 <script src="{% static 'js/app.js' %}"></script>
