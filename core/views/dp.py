@@ -257,6 +257,28 @@ def payment_accounts(request):
 
 # ----------------------------------------------------------------- demandes --
 
+def _send_activation(user, code):
+    """Envoie le code d'activation par WhatsApp (API), SMS et e-mail. Retourne (canaux utilisés, lien wa.me de secours ou None)."""
+    from .. import sms, whatsapp
+    text = (f"Chefuniteplus : votre demande de niveau est validée. Code d'activation : {code}. "
+            "Valable 15 minutes, 3 essais. Ne le communiquez à personne ; ne donnez jamais votre code PIN mobile money.")
+    used, wa = [], None
+    phone = whatsapp.normalize(user.phone)
+    if phone:
+        if whatsapp.send_code(phone, code):
+            used.append("WhatsApp")
+        elif not whatsapp.code_api_configured():
+            wa = whatsapp.wa_link(phone, text)   # pas d'API : lien « wa.me » à toucher depuis le WhatsApp du DP
+        if sms.configured() and sms.send(phone, text)[0]:
+            used.append("SMS")
+    try:
+        if send_mail("Votre code d'activation Chefuniteplus", text, None, [user.email], fail_silently=True):
+            used.append("e-mail")
+    except Exception:
+        pass
+    return used, wa
+
+
 @access("dp")
 def requests_(request):
     district_id = request.cup["district_id"]
@@ -273,15 +295,16 @@ def requests_(request):
                 services.audit(request.cup, "demande_niveau_refusee", "niveau_request", req.id)
                 messages.success(request, "Demande refusée.")
             else:
-                code = services.issue_activation_code(request.cup, req)   # le code ne s'affiche JAMAIS au DP
-                to = req.user.email
-                transaction.on_commit(lambda: send_mail(
-                    "Votre code d'activation Chefuniteplus",
-                    f"Votre demande de niveau a été validée.\n\nCode d'activation : {code}\n\n"
-                    "Il est valable 15 minutes et ne peut être saisi que 3 fois.\n"
-                    "Chefuniteplus ne vous demandera jamais votre code PIN mobile money.",
-                    None, [to], fail_silently=True))
-                messages.success(request, "Code envoyé par e-mail à l'apprenant (valable 15 minutes).")
+                code = services.issue_activation_code(request.cup, req)   # le code ne s'affiche JAMAIS au DP si l'envoi direct fonctionne
+                used, wa = _send_activation(req.user, code)
+                if wa:
+                    request.session["wa_link"] = wa
+                    messages.success(request, "Code généré. Touchez « Envoyer par WhatsApp » pour l'envoyer à l'apprenant."
+                                     + (f" Déjà envoyé par {', '.join(used)}." if used else ""))
+                elif used:
+                    messages.success(request, f"Code envoyé à l'apprenant par {', '.join(used)} (valable 15 minutes).")
+                else:
+                    messages.error(request, "Code généré mais aucun envoi n'a abouti : vérifiez le numéro WhatsApp de l'apprenant, puis générez un nouveau code.")
         except services.Refused as exc:
             messages.error(request, str(exc))
         return redirect("dp_requests")
@@ -290,7 +313,10 @@ def requests_(request):
         r.email, r.nom, r.prenom, r.niveau_code = r.user.email, r.user.nom, r.user.prenom, r.niveau_id
         r.docs = list(m.Justificatif.objects.filter(user=r.user).order_by("created_at"))
         rows.append(r)
-    return render(request, "dp/requests.html", {"rows": rows})
+    for r in rows:
+        r.phone = r.user.phone
+        r.code_sent = bool(r.code_hash)
+    return render(request, "dp/requests.html", {"rows": rows, "wa_link": request.session.pop("wa_link", None)})
 
 
 # --------------------------------------------------------------- invitations --
@@ -358,12 +384,25 @@ def reports(request):
 
 @access("dp")
 def learners(request):
+    if request.method == "POST" and request.POST.get("action") == "code_whatsapp":
+        from .. import codes
+        u = m.User.objects.filter(id=request.POST.get("user_id") or None, role="apprenant", district_id=request.cup["district_id"],
+                                  deleted_at__isnull=True).first() if request.POST.get("user_id") else None
+        if not u:
+            raise Http404
+        if not codes.whatsapp_link(u, "000000"):
+            messages.error(request, "Cet apprenant n'a pas de numéro WhatsApp valide.")
+        else:
+            request.session["wa_link"] = codes.whatsapp_link(u, codes.issue_manual(u))
+            services.audit(request.cup, "code_contact_whatsapp", "user", u.id)
+            messages.success(request, "Code généré. Touchez « Envoyer par WhatsApp » pour l'envoyer.")
+        return redirect("dp_learners")
     rows = m.User.objects.filter(role="apprenant", district_id=request.cup["district_id"], deleted_at__isnull=True) \
         .select_related("niveau", "groupe").order_by("nom", "prenom")
     q = text(request, "q", 80) if request.method == "POST" else (request.GET.get("q") or "").strip()[:80]
     if q:
         rows = rows.filter(Q(nom__icontains=q) | Q(prenom__icontains=q) | Q(totem__icontains=q) | Q(email__icontains=q))
-    return render(request, "dp/learners.html", {"rows": rows[:300], "q": q})
+    return render(request, "dp/learners.html", {"rows": rows[:300], "q": q, "wa_link": request.session.pop("wa_link", None)})
 
 
 @access("dp")

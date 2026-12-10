@@ -59,3 +59,46 @@ document.addEventListener("click", function (e) {
     brand.parentNode.insertBefore(back, brand);
   }
 })();
+
+// Application : barre de chargement, bulles de message, tirer pour actualiser.
+(function () {
+  var body = document.body;
+  if (!body.classList.contains("appmode")) return;
+  var bar = document.createElement("div"); bar.className = "navbar"; bar.setAttribute("aria-hidden", "true");
+  var ptr = document.createElement("div"); ptr.className = "ptr"; ptr.setAttribute("aria-hidden", "true"); ptr.textContent = "\u21BB";
+  body.appendChild(bar); body.appendChild(ptr);
+  function busy() { body.classList.add("loading"); }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || a.target === "_blank" || a.hasAttribute("download") || a.hasAttribute("data-confirm")) return;
+    var h = a.getAttribute("href");
+    if (!h || h.charAt(0) === "#" || h.indexOf("javascript:") === 0 || /\.(pdf|csv|png|apk)(\?|$)/i.test(h) || (a.host && a.host !== location.host)) return;
+    busy();
+  });
+  document.addEventListener("submit", function (e) { if (!e.defaultPrevented) busy(); });
+  window.addEventListener("pageshow", function () { body.classList.remove("loading"); });
+
+  // bulles : les succès et infos disparaissent seuls ; un toucher ferme toute bulle
+  document.querySelectorAll(".toasts .msg").forEach(function (m) {
+    m.addEventListener("click", function () { m.classList.add("gone"); });
+    if (m.classList.contains("success") || m.classList.contains("info")) setTimeout(function () { m.classList.add("gone"); }, 4500);
+  });
+
+  // tirer vers le bas depuis le haut de la page pour recharger (pas sur le pointage caméra)
+  if (location.pathname.indexOf("/pointage/") >= 0) return;
+  var y0 = null, dy = 0;
+  document.addEventListener("touchstart", function (e) {
+    y0 = (window.scrollY <= 0 && !body.classList.contains("menu-open") && e.touches.length === 1) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    body.classList.toggle("ptr-pull", dy > 25);
+    body.classList.toggle("ptr-ready", dy > 90);
+  }, { passive: true });
+  document.addEventListener("touchend", function () {
+    var go = y0 !== null && dy > 90;
+    y0 = null; body.classList.remove("ptr-pull", "ptr-ready");
+    if (go) { busy(); location.reload(); }
+  });
+})();

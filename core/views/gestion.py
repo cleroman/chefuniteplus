@@ -452,6 +452,19 @@ def comptes(request):
         target = m.User.objects.filter(id=uid, deleted_at__isnull=True).first() if re.fullmatch(r"[0-9a-fA-F-]{32,36}", uid) else None
         if not target:
             raise Http404
+        if request.POST.get("action") == "code_whatsapp":
+            from .. import codes
+            if target.role not in (services.DPG_MANAGEABLE if request.cup["role"] == "dpg" else tuple(services.ROLE_NAMES)) \
+                    or str(target.id) == str(request.cup["id"]):
+                raise Http404
+            link = codes.whatsapp_link(target, "000000")
+            if not link:
+                messages.error(request, "Ce compte n'a pas de numéro WhatsApp valide (format 243… ou 0…).")
+            else:
+                request.session["wa_link"] = codes.whatsapp_link(target, codes.issue_manual(target))
+                services.audit(request.cup, "code_contact_whatsapp", "user", target.id)
+                messages.success(request, "Code généré. Touchez « Envoyer par WhatsApp » pour l'envoyer.")
+            return redirect(request.get_full_path())
         try:
             messages.success(request, services.manage_account(request.cup, target, request.POST.get("action", ""),
                                                               request.POST.get("role", "")))
@@ -475,4 +488,5 @@ def comptes(request):
     rows = [{"u": u, "name": _full(u), "role": services.ROLE_NAMES.get(u.role, u.role), "status": USER_STATUS.get(u.status, u.status),
              "self": str(u.id) == str(request.cup["id"])} for u in page]
     return render(request, "gestion/comptes.html", {"rows": rows, "page": page, "roles": roles, "statuses": USER_STATUS.items(),
-                                                     "f": {"q": q, "role": role, "statut": statut}})
+                                                     "f": {"q": q, "role": role, "statut": statut},
+                                                     "wa_link": request.session.pop("wa_link", None)})

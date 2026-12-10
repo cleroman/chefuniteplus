@@ -6,6 +6,7 @@ urlpatterns = [
     path("", auth.home, name="home"),
     path("connexion/", auth.login_view, name="login"),
     path("application/", auth.app_download, name="app_download"),
+    path("vue/<str:mode>/", auth.set_vue, name="set_vue"),
     path("verification/", auth.verify_contact, name="verify_contact"),
     path("mot-de-passe-oublie/", auth.forgot_password, name="forgot_password"),
     path("reinitialiser/<str:token>/", auth.reset_password, name="reset_password"),

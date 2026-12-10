@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}Tableau de bord{% endblock %}{% block content %}
 <div class="pagehead"><div><h1>Tableau de bord</h1><p class="muted">Vue d'ensemble de {{ site_cfg.site_name }}</p></div></div>
+{% include "_quick.html" %}
 {% if directeurs_attente or districts_sans_dp or rapports_attente or suppressions %}<div class="todo">
 {% if directeurs_attente %}<a href="{% url 'g_directeurs' %}"><b>{{ directeurs_attente }}</b> directeur(s) à valider</a>{% endif %}
 {% if districts_suggeres %}<a href="{% url 'g_districts' %}"><b>{{ districts_suggeres }}</b> district(s) suggéré(s)</a>{% endif %}

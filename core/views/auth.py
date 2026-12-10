@@ -567,3 +567,16 @@ def app_download(request):
     path = finders.find("app/chefuniteplus.apk")
     size = round(os.path.getsize(path) / 1048576, 1) if path else 0
     return render(request, "auth/app_download.html", {"apk": bool(path), "size": size})
+
+
+def set_vue(request, mode):
+    """Bascule entre la version mobile et la version ordinateur (cookie « cup_vue »), puis revient à la page d'origine."""
+    from django.http import HttpResponseRedirect
+    from django.utils.http import url_has_allowed_host_and_scheme
+    nxt = request.GET.get("next", "/")
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        nxt = "/"
+    resp = HttpResponseRedirect(nxt)
+    resp.set_cookie("cup_vue", "pc" if mode == "pc" else "mobile", max_age=60 * 60 * 24 * 365, samesite="Lax",
+                    secure=request.is_secure())
+    return resp

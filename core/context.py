@@ -1,3 +1,7 @@
+import re
+
+PHONE_RE = re.compile(r"Android.*Mobile|iPhone|iPod|Windows Phone|Mobile Safari|Opera Mini", re.I)
+
 ROLE_LABELS = {"apprenant": "Apprenant", "formateur": "Formateur", "dp": "Directeur provincial",
                "dpg": "Directeur général pédagogique", "admin": "Administrateur"}
 
@@ -33,6 +37,10 @@ def site(request):
             promo_pending = Promotion.objects.filter(user_id=cup["id"], status="en_attente").exists()
         except Exception:
             promo_pending = False
-    in_app = "ChefunitApp" in request.META.get("HTTP_USER_AGENT", "") or request.COOKIES.get("cup_app") == "1"
-    return {"in_app": in_app, "unread": unread, "promo_pending": promo_pending, "cup": cup, "role_label": ROLE_LABELS.get(cup["role"], "") if cup else "", "initial": initial,
+    ua = request.META.get("HTTP_USER_AGENT", "")
+    webview = "ChefunitApp" in ua
+    phone = bool(PHONE_RE.search(ua))
+    vue = request.COOKIES.get("cup_vue", "")  # « pc » : l'utilisateur a demandé la version ordinateur
+    in_app = webview or request.COOKIES.get("cup_app") == "1" or (phone and vue != "pc") or vue == "mobile"
+    return {"in_app": in_app, "can_switch_vue": not webview, "is_phone": phone, "vue_is_mobile": in_app, "unread": unread, "promo_pending": promo_pending, "cup": cup, "role_label": ROLE_LABELS.get(cup["role"], "") if cup else "", "initial": initial,
             "site_cfg": site_config()}

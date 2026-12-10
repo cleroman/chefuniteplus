@@ -1,6 +1,6 @@
 {% load static %}<!doctype html>
 <html lang="fr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b2a86">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b1142">
 <title>{% block title %}{{ site_cfg.site_name }}{% endblock %} · {{ site_cfg.site_name }}</title>
 <link rel="icon" type="image/png" href="{% static 'img/logo-64.png' %}"><link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"><link rel="stylesheet" href="{% url 'theme_css' %}?v={{ site_cfg.version }}">{% if in_app %}<link rel="stylesheet" href="{% static 'css/mobile.css' %}">{% endif %}
@@ -84,20 +84,21 @@
 <h4>Mon espace</h4>
 <a href="{% url 'member_card' %}" class="{% if 'mon-badge' in p %}on{% endif %}"><svg class="i"><use href="#i-ticket"/></svg>Mon badge</a>
 <a href="{% url 'account' %}" class="{% if 'mon-compte' in p %}on{% endif %}"><svg class="i"><use href="#i-user"/></svg>Mon compte</a>
+{% if can_switch_vue and in_app %}<a class="vue-switch" href="{% url 'set_vue' 'pc' %}?next={{ request.path }}"><svg class="i"><use href="#i-menu"/></svg>Version ordinateur</a>{% endif %}
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit"><svg class="i"><use href="#i-out"/></svg>Déconnexion</button></form>
 </nav>
 {% endif %}
 {% if cup %}<div><div class="content">{% else %}<main>{% endif %}
 {% if site_cfg.announcement %}<div class="banner" role="note">{{ site_cfg.announcement }}</div>{% endif %}
 {% if promo_pending %}<div class="banner" role="note">Une promotion vous attend. <a href="{% url 'my_promotion' %}">Saisir mon code de confirmation</a></div>{% endif %}
-{% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+{% if messages %}<div class="toasts" aria-live="polite">{% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
 {% block content %}{% endblock %}
 {% if cup %}</div>{% else %}</main>{% endif %}
-<footer class="foot"><svg class="i"><use href="#i-shield"/></svg>Chefuniteplus ne vous demandera jamais votre code PIN mobile money, par e-mail, SMS ou téléphone.</footer>
+<footer class="foot">{% if can_switch_vue and is_phone and not in_app %}<a class="vue-mobile" href="{% url 'set_vue' 'mobile' %}?next={{ request.path }}">Passer à la version mobile</a>{% endif %}<svg class="i"><use href="#i-shield"/></svg>Chefuniteplus ne vous demandera jamais votre code PIN mobile money, par e-mail, SMS ou téléphone.</footer>
 {% if cup %}</div></div>{% endif %}
 {% if cup and in_app and cup.status == 'actif' %}<nav class="tabbar" aria-label="Navigation de l'application">
 {% if cup.role == 'apprenant' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'enrollments' %}"><svg class="i"><use href="#i-ticket"/></svg>Inscriptions</a><a href="{% url 'member_card' %}"><svg class="i"><use href="#i-scan"/></svg>Badge</a>
-{% elif cup.role == 'formateur' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'trainer_modules' %}"><svg class="i"><use href="#i-scan"/></svg>Pointage</a><a href="{% url 'my_learners' %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
+{% elif cup.role == 'formateur' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'trainer_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a class="fab" href="{% url 'trainer_modules' %}"><span><svg class="i"><use href="#i-scan"/></svg></span>Pointage</a><a href="{% url 'my_learners' %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
 {% elif cup.role == 'dp' %}<a href="{% url 'dashboard' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'dp_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'dp_payments' %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
 {% else %}<a href="{% url 'gestion' %}"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="{% url 'g_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a><a href="{% url 'g_comptes' %}"><svg class="i"><use href="#i-users"/></svg>Comptes</a>{% endif %}
 <button type="button" id="tab-menu" aria-expanded="false" aria-controls="sidenav"><svg class="i"><use href="#i-menu"/></svg>Menu</button></nav>{% endif %}

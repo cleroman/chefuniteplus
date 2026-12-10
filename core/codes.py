@@ -53,7 +53,7 @@ def issue(user: m.User) -> list[str]:
         used.append("WhatsApp")
     if phone and sms.configured() and sms.send(phone, text)[0]:
         used.append("SMS")
-    if "email" in _channels():
+    if not used and "email" in _channels():   # l'e-mail n'est qu'un secours si ni WhatsApp ni SMS n'ont abouti
         try:
             if send_mail("Votre code Chefuniteplus", text, None, [user.email], fail_silently=True):
                 used.append("e-mail")
@@ -76,3 +76,25 @@ def check(user: m.User, code: str) -> str:
     user.contact_code_attempts += 1
     user.save(update_fields=["contact_code_attempts"])
     return "faux"
+
+
+MANUAL_TTL_MIN = 60
+
+
+def issue_manual(user: m.User) -> str:
+    """Génère un code SANS l'envoyer : la direction l'envoie elle-même depuis son WhatsApp (lien wa.me). Valable 60 minutes."""
+    code = f"{secrets.randbelow(10**6):06d}"
+    user.contact_code_hash = _h(user, code)
+    user.contact_code_expires = timezone.now() + timedelta(minutes=MANUAL_TTL_MIN)
+    user.contact_code_attempts = 0
+    user.save(update_fields=["contact_code_hash", "contact_code_expires", "contact_code_attempts"])
+    return code
+
+
+def whatsapp_link(user: m.User, code: str) -> str | None:
+    phone = whatsapp.normalize(user.phone)
+    if not phone:
+        return None
+    text = (f"Chefuniteplus : votre code de confirmation est {code}. Saisissez-le sur la page de vérification "
+            f"(valable {MANUAL_TTL_MIN} minutes). Ne le communiquez à personne.")
+    return whatsapp.wa_link(phone, text)

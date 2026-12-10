@@ -395,6 +395,15 @@ def promotion_create(actor: dict, user_id, kind: str, target: str) -> m.Promotio
     notify(user, f"Promotion : {label}",
            f"Code de confirmation : {code}. Saisissez-le dans « Ma promotion » (valable 24 h, 3 essais). Ne le communiquez à personne.",
            "/promotion/")
+    try:   # en plus de l'espace personnel : WhatsApp (API) et SMS si disponibles
+        from . import sms, whatsapp
+        phone = whatsapp.normalize(user.phone)
+        if phone:
+            whatsapp.send_code(phone, code)
+            if sms.configured():
+                sms.send(phone, f"Chefuniteplus : code de confirmation de votre promotion : {code} (valable 24 h). Ne le communiquez à personne.")
+    except Exception:
+        pass
     return promo
 
 

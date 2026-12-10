@@ -1,0 +1,24 @@
+{% if cup.role == 'apprenant' %}<nav class="quick" aria-label="Accès rapides">
+<a href="{% url 'formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'enrollments' %}"><svg class="i"><use href="#i-ticket"/></svg>Inscriptions</a>
+<a href="{% url 'member_card' %}"><svg class="i"><use href="#i-scan"/></svg>Mon badge</a>
+<a href="{% url 'account' %}"><svg class="i"><use href="#i-user"/></svg>Mon compte</a></nav>
+{% elif cup.role == 'formateur' %}<nav class="quick" aria-label="Accès rapides">
+<a href="{% url 'trainer_modules' %}"><svg class="i"><use href="#i-scan"/></svg>Pointage</a>
+<a href="{% url 'my_learners' %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
+<a href="{% url 'trainer_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'account' %}"><svg class="i"><use href="#i-user"/></svg>Mon compte</a></nav>
+{% elif cup.role == 'dp' %}<nav class="quick" aria-label="Accès rapides">
+<a href="{% url 'dp_payments' %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
+<a href="{% url 'dp_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'dp_requests' %}"><svg class="i"><use href="#i-inbox"/></svg>Demandes</a>
+<a href="{% url 'dp_invitations' %}"><svg class="i"><use href="#i-mail"/></svg>Formateurs</a>
+<a href="{% url 'dp_learners' %}"><svg class="i"><use href="#i-users"/></svg>Apprenants</a>
+<a href="{% url 'dp_preps' %}"><svg class="i"><use href="#i-file"/></svg>Préparations</a></nav>
+{% else %}<nav class="quick" aria-label="Accès rapides">
+<a href="{% url 'g_comptes' %}"><svg class="i"><use href="#i-users"/></svg>Comptes</a>
+<a href="{% url 'g_formations' %}"><svg class="i"><use href="#i-book"/></svg>Formations</a>
+<a href="{% url 'g_payments' %}"><svg class="i"><use href="#i-wallet"/></svg>Paiements</a>
+<a href="{% url 'promotions' %}"><svg class="i"><use href="#i-chart"/></svg>Promotions</a>
+<a href="{% url 'g_scouts' %}"><svg class="i"><use href="#i-user"/></svg>Scouts</a>
+<a href="{% url 'g_directeurs' %}"><svg class="i"><use href="#i-shield"/></svg>Directeurs</a></nav>{% endif %}

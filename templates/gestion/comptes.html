@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}Comptes{% endblock %}{% block content %}
 <div class="pagehead"><div><h1>Comptes utilisateurs</h1><p class="muted">Activez un compte manuellement, suspendez-le ou changez son rôle. Chaque action est journalisée et l'utilisateur est prévenu.</p></div></div>
+{% if wa_link %}<div class="card next"><b>Code prêt</b><p class="muted">Touchez le bouton : WhatsApp s'ouvre avec le message et le code, il ne reste qu'à envoyer.</p><a class="btn vert" href="{{ wa_link }}" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div>{% endif %}
 <form method="get" class="card filters">
 <div><label for="q">Recherche</label><input id="q" name="q" value="{{ f.q }}" placeholder="Nom, e-mail, identifiant, totem"></div>
 <div><label for="role">Rôle</label><select id="role" name="role"><option value="">Tous</option>{% for k, v in roles %}<option value="{{ k }}" {% if f.role == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
@@ -11,7 +12,7 @@
 <td>{% if r.u.status == 'actif' %}<span class="badge vert">{{ r.status }}</span>{% elif r.u.status == 'suspendu' %}<span class="badge rouge">{{ r.status }}</span>{% else %}<span class="badge kaki">{{ r.status }}</span>{% endif %}</td>
 <td>{% if r.self %}<span class="muted small">Votre compte</span>{% else %}
 <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="user_id" value="{{ r.u.id }}">
-{% if r.u.status != 'actif' %}<button class="btn small vert" name="action" value="activer" type="submit">Activer</button>{% else %}<button class="btn small ghost" name="action" value="suspendre" type="submit" data-confirm="Suspendre ce compte et fermer ses sessions ?">Suspendre</button>{% endif %}
+{% if r.u.status != 'actif' %}<button class="btn small vert" name="action" value="activer" type="submit">Activer</button> <button class="btn small" name="action" value="code_whatsapp" type="submit">Code par WhatsApp</button>{% else %}<button class="btn small ghost" name="action" value="suspendre" type="submit" data-confirm="Suspendre ce compte et fermer ses sessions ?">Suspendre</button>{% endif %}
 <select name="role" aria-label="Nouveau rôle">{% for k, v in roles %}<option value="{{ k }}" {% if k == r.u.role %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
 <button class="btn small" name="action" value="role" type="submit" data-confirm="Changer le rôle de ce compte ? L'utilisateur devra se reconnecter.">Changer le rôle</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="4" class="muted">Aucun compte ne correspond.</td></tr>{% endfor %}</tbody></table></div>

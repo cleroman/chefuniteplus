@@ -1,11 +1,13 @@
 {% extends "base.html" %}{% block title %}Demandes de niveau{% endblock %}{% block content %}
 <h1>Demandes de niveau à vérifier</h1>
-<p class="muted">En validant, un code à 6 chiffres est envoyé <strong>directement par e-mail à l'apprenant</strong> : vous ne le voyez jamais.</p>
-{% for r in rows %}<div class="card"><strong>{{ r.prenom }} {{ r.nom }}</strong> ({{ r.email }}) — niveau demandé : <span class="badge">{{ r.niveau_code }}</span>
+{% if wa_link %}<div class="card next"><b>Code prêt</b><p class="muted">Touchez le bouton : WhatsApp s'ouvre avec le message et le code, il ne reste qu'à envoyer.</p><a class="btn vert" href="{{ wa_link }}" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div>{% endif %}
+<p class="muted">En validant, un code à 6 chiffres est généré et envoyé à l'apprenant par <strong>WhatsApp</strong> (et par SMS ou e-mail si disponibles). Si l'envoi automatique WhatsApp n'est pas activé, un bouton « Envoyer par WhatsApp » apparaît.</p>
+{% for r in rows %}<div class="card"><strong>{{ r.prenom }} {{ r.nom }}</strong> ({{ r.email }}{% if r.phone %} · {{ r.phone }}{% endif %}) — niveau demandé : <span class="badge">{{ r.niveau_code }}</span>
 <br><span class="muted">Soumise le {{ r.submitted_at|date:"d/m/Y H:i" }} · à traiter avant le {{ r.deadline_at|date:"d/m/Y H:i" }}</span>
+{% if not r.phone %}<p class="muted fine">Aucun numéro WhatsApp renseigné : le code sera envoyé par e-mail seulement.</p>{% endif %}
 <ul>{% for d in r.docs %}<li>{% if d.kind == 'numero_scout' %}Numéro : {{ d.reference_number }}{% else %}<a href="{% url 'justificatif_file' d.id %}">{{ d.kind }} ({{ d.mime_type }})</a>{% endif %}</li>{% empty %}<li class="muted">Aucune pièce</li>{% endfor %}</ul>
 <form method="post" class="row">{% csrf_token %}<input type="hidden" name="request_id" value="{{ r.id }}">
-<div><button class="btn vert" name="action" value="validate" type="submit">Valider et envoyer le code</button></div>
+<div><button class="btn vert" name="action" value="validate" type="submit">{% if r.code_sent %}Générer un nouveau code et le renvoyer{% else %}Valider et envoyer le code{% endif %}</button></div>
 <div><label for="n-{{ r.id }}">Motif (si refus)</label><input id="n-{{ r.id }}" name="note" maxlength="500"></div>
 <div><br><button class="btn rouge" name="action" value="reject" type="submit">Refuser</button></div></form></div>
 {% empty %}<p class="muted">Aucune demande en attente.</p>{% endfor %}
