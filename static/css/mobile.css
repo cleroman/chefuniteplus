@@ -62,9 +62,9 @@ body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-beha
 @media (prefers-color-scheme:dark){.appmode .tabbar{background:#1f1829}.tabbar a{color:#a79bb7}.tabbar a.on{color:#cdb6ea}}
 
 /* Menu complet du rôle : feuille plein écran ouverte par l'onglet « Menu » (contient aussi Mon compte et Déconnexion) */
-.appmode .side{display:none;transform:none;max-width:none;width:auto;position:fixed;left:0;right:0;top:50px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));z-index:40;height:auto;overflow-y:auto;padding:10px 14px 24px;background:var(--bg)}
+.appmode .side{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:none;transform:none;max-width:none;width:auto;position:fixed;left:0;right:0;top:50px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));z-index:40;height:auto;overflow-y:auto;padding:10px 14px 24px;background:var(--bg)}
 .appmode.menu-open .side{display:block}
-.appmode.menu-open{overflow:hidden}
+
 .appmode .sidehead{display:block;padding:6px 4px 12px}.appmode .sidehead b{display:block;font-size:1.1rem;color:var(--ink)}.appmode .sidehead span{color:var(--muted);font-size:.85rem}
 .appmode .side h4{margin:14px 4px 6px;color:var(--muted)}
 .appmode .side a,.appmode .side button{min-height:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-size:1rem;padding:.6rem .9rem}
@@ -118,3 +118,22 @@ body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-beha
 .appmode.ptr-ready .ptr{opacity:1;background:var(--mauve-600);color:#fff}
 .appmode .vue-switch{color:var(--muted)!important}
 @media (prefers-color-scheme:dark){.appmode .quick a .i{stroke:#cdb6ea}.appmode .toasts .msg.success,.appmode .toasts .msg.error,.appmode .toasts .msg.info,.appmode .toasts .msg.warning{background:#2a2236}}
+
+/* défilement : jamais bloqué, même après retour arrière (le menu est une feuille fixe qui défile seule) */
+html,body.appmode{overflow-y:auto;height:auto;min-height:100%;touch-action:manipulation}
+.appmode .side{padding-bottom:calc(30px + var(--safe-b))}
+@supports (height:100dvh){.appmode .shell{min-height:100dvh}}
+/* pages publiques (connexion, inscription) : compactes, sans bandeau de présentation */
+.appmode.public .toplinks{display:none}
+.appmode.public .topbar .in{justify-content:center}
+.appmode .auth,.appmode .wiz{margin:0;border-radius:18px}
+.appmode .auth-side{display:flex;align-items:center;gap:12px;padding:14px 16px 18px}
+.appmode .auth-side .auth-logo{width:52px;height:52px;margin:0;flex:none}
+.appmode .auth-side p,.appmode .auth-side ul,.appmode .auth-side .rolelist{display:none}
+.appmode .auth-side h1,.appmode .auth-side h2{font-size:1.05rem;margin:0}
+.appmode .auth-main,.appmode .wiz-main{padding:18px 16px 20px}
+.appmode .auth-main h1{font-size:1.35rem}
+.appmode .auth-main .btn[type=submit],.appmode .wiz-main .btn[type=submit]{width:100%}
+.appmode .auth-main label a{float:right}
+.appmode .wiz-side{padding:14px 16px}
+.appmode .steps{margin:0 -4px 12px;padding-bottom:4px}

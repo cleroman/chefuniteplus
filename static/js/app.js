@@ -40,6 +40,9 @@ document.addEventListener("click", function (e) {
   if (!b) return;
   function set(open) { document.body.classList.toggle("menu-open", open); b.setAttribute("aria-expanded", open ? "true" : "false"); }
   b.addEventListener("click", function () { set(!document.body.classList.contains("menu-open")); });
+  window.addEventListener("pageshow", function () { set(false); });   // retour arrière : ne jamais restaurer un menu ouvert
+  var side = document.getElementById("sidenav");
+  if (side) side.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
 })();
 
@@ -49,7 +52,7 @@ document.addEventListener("click", function (e) {
   var brand = document.querySelector(".topbar .brand"), h1 = document.querySelector("h1");
   if (!brand) return;
   var tabs = Array.prototype.map.call(document.querySelectorAll(".tabbar a"), function (a) { return a.getAttribute("href"); });
-  var root = tabs.indexOf(location.pathname) >= 0 || location.pathname === "/" || location.pathname === "/connexion/";
+  var root = document.body.classList.contains("public") || tabs.indexOf(location.pathname) >= 0 || location.pathname === "/" || location.pathname === "/connexion/";
   if (h1 && !root) {
     var label = brand.querySelector("span") || brand;
     label.textContent = h1.textContent.trim().slice(0, 28);
