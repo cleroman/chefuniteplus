@@ -84,7 +84,7 @@ def scan_image(request, module_id):
     token = qrdecode.decode(up.read())
     if not token:
         return JsonResponse({"decoded": False, "level": "info", "message": "Aucun QR code lisible. Rapprochez le badge et gardez-le net."})
-    result = services.scan_badge(request.cup, module, token[:200])
+    result = services.scan_badge(request.cup, module, token[:600])
     level, msg = SCAN_MESSAGES.get(result, ("error", "Scan impossible."))
     nom = ""
     if result == "ok":
@@ -100,7 +100,7 @@ def scan_image(request, module_id):
 def scan(request, module_id):
     module = _own_module(request, module_id)
     if request.method == "POST":
-        result = services.scan_badge(request.cup, module, text(request, "token", 200))
+        result = services.scan_badge(request.cup, module, text(request, "token", 600))
         level, msg = SCAN_MESSAGES.get(result, ("error", "Scan impossible."))
         getattr(messages, level)(request, msg)
         return redirect("scan", module_id=module_id)
