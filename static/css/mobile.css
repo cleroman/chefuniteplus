@@ -1,7 +1,7 @@
 /* Mode application (WebView Android) : affichage épuré, léger, pensé pour le pouce. Chargé uniquement dans l'application. */
 :root{--bg:#f3f1f6;--tab-h:58px}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-behavior-y:none}
+body.appmode{font-size:16px;line-height:1.5;background:var(--bg)}
 .appmode *{box-shadow:none!important;transition:none!important;animation:none!important}
 .appmode .navbar::after{animation:navbar 1.1s ease-in-out infinite!important}
 .appmode .foot,.appmode .burger,.appmode .who,.appmode .help{display:none!important}
@@ -119,7 +119,7 @@ body.appmode{font-size:16px;line-height:1.5;background:var(--bg);overscroll-beha
 @media (prefers-color-scheme:dark){.appmode .quick a .i{stroke:#cdb6ea}.appmode .toasts .msg.success,.appmode .toasts .msg.error,.appmode .toasts .msg.info,.appmode .toasts .msg.warning{background:#2a2236}}
 
 /* défilement : jamais bloqué, même après retour arrière (le menu est une feuille fixe qui défile seule) */
-html,body.appmode{overflow-y:auto;height:auto;min-height:100%;touch-action:manipulation}
+
 .appmode .side{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 @supports (height:100dvh){.appmode .shell{min-height:100dvh}}
 /* pages publiques (connexion, inscription) : compactes, sans bandeau de présentation */
