@@ -25,8 +25,13 @@ def site_config() -> dict:
 def site(request):
     cup = getattr(request, "cup", None)
     initial = ((cup.get("prenom") or cup["email"])[:1].upper()) if cup else ""
-    unread, promo_pending = 0, False
+    unread, promo_pending, has_photo = 0, False, False
     if cup:
+        try:
+            from .models import User
+            has_photo = bool(User.objects.filter(id=cup["id"]).exclude(photo_storage_key="").exists())
+        except Exception:
+            has_photo = False
         try:
             from .models import Notification
             unread = Notification.objects.filter(user_id=cup["id"], read_at__isnull=True).count()
@@ -42,5 +47,5 @@ def site(request):
     phone = bool(PHONE_RE.search(ua))
     vue = request.COOKIES.get("cup_vue", "")  # « pc » : l'utilisateur a demandé la version ordinateur
     in_app = webview or request.COOKIES.get("cup_app") == "1" or (phone and vue != "pc") or vue == "mobile"
-    return {"in_app": in_app, "can_switch_vue": not webview, "is_phone": phone, "vue_is_mobile": in_app, "unread": unread, "promo_pending": promo_pending, "cup": cup, "role_label": ROLE_LABELS.get(cup["role"], "") if cup else "", "initial": initial,
+    return {"has_photo": has_photo, "in_app": in_app, "can_switch_vue": not webview, "is_phone": phone, "vue_is_mobile": in_app, "unread": unread, "promo_pending": promo_pending, "cup": cup, "role_label": ROLE_LABELS.get(cup["role"], "") if cup else "", "initial": initial,
             "site_cfg": site_config()}

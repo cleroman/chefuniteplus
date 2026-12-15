@@ -361,3 +361,5 @@ label{font-weight:600;font-size:.88rem;color:var(--ink-2);display:block;margin:.
 .vue-mobile{display:inline-block;margin-right:1rem;font-weight:650}
 .toasts{display:block}
 .quick{display:none}
+
+.avatar-btn,.profile-sheet,.ps-scrim{display:none}

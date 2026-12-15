@@ -105,3 +105,15 @@ document.addEventListener("click", function (e) {
     if (go) { busy(); location.reload(); }
   });
 })();
+
+// Application : l'avatar ouvre une feuille (notifications, profil, badge, déconnexion).
+(function () {
+  var b = document.getElementById("avatar-btn"), sheet = document.getElementById("profile-sheet"), scrim = document.getElementById("ps-scrim");
+  if (!b || !sheet) return;
+  function set(open) { sheet.hidden = !open; if (scrim) scrim.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); }
+  b.addEventListener("click", function () { set(sheet.hidden); });
+  if (scrim) scrim.addEventListener("click", function () { set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+  window.addEventListener("pageshow", function () { set(false); });
+  sheet.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+})();
