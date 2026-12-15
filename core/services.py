@@ -308,8 +308,29 @@ def badge_number(enrollment: m.Enrollment) -> str:
     return "CUP-" + str(enrollment.id).split("-")[0].upper()
 
 
+_TOKEN_RE = re.compile(r"CUP1\.[A-Za-z0-9_-]+\.[0-9a-fA-F]{40}")
+
+
+def clean_token(token: str) -> str:
+    """Extrait le jeton « CUP1.… » même si le lecteur a ajouté des espaces, retours à la ligne ou guillemets."""
+    t = re.sub(r"\s+", "", token or "")
+    found = _TOKEN_RE.search(t)
+    return found.group(0) if found else t
+
+
+def scan_diagnostic(token: str) -> str:
+    """Raison technique d'un refus « badge invalide » (affichée au formateur pour savoir quoi corriger)."""
+    t = clean_token(token)
+    parts = t.split(".")
+    if len(parts) != 3 or parts[0] != "CUP1":
+        return f"ce QR n'est pas un badge de formation (lu : « {t[:14]}… », {len(t)} caractères)"
+    if not hmac.compare_digest(parts[2], hash_secret("badge2", parts[1]).hex()[:40]):
+        return "signature différente : ce badge a été créé avec d'autres clés du serveur. Rouvrez le badge dans le compte de l'apprenant pour en obtenir un à jour"
+    return "inscription introuvable ou d'une autre formation"
+
+
 def _decode_badge(token: str):
-    parts = (token or "").strip().split(".")
+    parts = clean_token(token).split(".")
     if len(parts) != 3 or parts[0] != "CUP1":
         return None
     _, body, mac = parts
@@ -323,6 +344,7 @@ def _decode_badge(token: str):
 
 def scan_badge(trainer: dict, module: m.Module, token: str) -> str:
     """Vérifie la signature, l'attribution du module au formateur, l'inscription payée, puis enregistre le pointage."""
+    token = clean_token(token)
     data = _decode_badge(token)
     if not data:
         if re.fullmatch(r"[0-9a-f-]{36}\.[0-9a-f]{32}", (token or "").strip()):

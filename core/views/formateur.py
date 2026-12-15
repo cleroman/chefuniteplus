@@ -86,6 +86,8 @@ def scan_image(request, module_id):
         return JsonResponse({"decoded": False, "level": "info", "message": "Aucun QR code lisible. Rapprochez le badge et gardez-le net."})
     result = services.scan_badge(request.cup, module, token[:600])
     level, msg = SCAN_MESSAGES.get(result, ("error", "Scan impossible."))
+    if result == "badge_invalide":
+        msg += " (" + services.scan_diagnostic(token) + ")"
     nom = ""
     if result == "ok":
         a = m.Attendance.objects.filter(module=module).select_related("enrollment__apprenant").order_by("-scanned_at").first()
@@ -102,6 +104,8 @@ def scan(request, module_id):
     if request.method == "POST":
         result = services.scan_badge(request.cup, module, text(request, "token", 600))
         level, msg = SCAN_MESSAGES.get(result, ("error", "Scan impossible."))
+        if result == "badge_invalide":
+            msg += " (" + services.scan_diagnostic(text(request, "token", 600)) + ")"
         getattr(messages, level)(request, msg)
         return redirect("scan", module_id=module_id)
     present = []
